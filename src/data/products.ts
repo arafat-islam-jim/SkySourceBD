@@ -1,4 +1,5 @@
 import type { CategorySlug, Product } from "@/lib/types";
+import { assetPath } from "@/lib/assetPath";
 
 const dj = (path: string) => `https://cdn.dummyjson.com/product-images/${path}`;
 
@@ -163,8 +164,8 @@ export const PRODUCTS: Product[] = [
     price: 1180,
     moq: 4,
     weightKg: 0.62,
-    image: "/images/products/fs-backpack.png",
-    images: ["/images/products/fs-backpack.png"],
+    image: assetPath("/images/products/fs-backpack.png"),
+    images: [assetPath("/images/products/fs-backpack.png")],
     colors: [
       { name: "Slate Navy", hex: "#2D3E50" },
       { name: "Forest Olive", hex: "#4B5D43" },
@@ -308,8 +309,8 @@ export const PRODUCTS: Product[] = [
     price: 540,
     moq: 6,
     weightKg: 0.12,
-    image: "/images/products/fs-bracelet.png",
-    images: ["/images/products/fs-bracelet.png"],
+    image: assetPath("/images/products/fs-bracelet.png"),
+    images: [assetPath("/images/products/fs-bracelet.png")],
     colors: [
       { name: "Two-Tone Silver", hex: "#B9C0C7" },
       { name: "Antique Gold", hex: "#C29B40" },
@@ -332,8 +333,8 @@ export const PRODUCTS: Product[] = [
     price: 380,
     moq: 8,
     weightKg: 0.05,
-    image: "/images/products/fs-ring-gold.png",
-    images: ["/images/products/fs-ring-gold.png"],
+    image: assetPath("/images/products/fs-ring-gold.png"),
+    images: [assetPath("/images/products/fs-ring-gold.png")],
     colors: [
       { name: "Yellow Gold", hex: "#D4AF37" },
       { name: "Rose Gold", hex: "#B76E79" },
@@ -357,8 +358,8 @@ export const PRODUCTS: Product[] = [
     price: 420,
     moq: 8,
     weightKg: 0.06,
-    image: "/images/products/fs-ring-white.png",
-    images: ["/images/products/fs-ring-white.png"],
+    image: assetPath("/images/products/fs-ring-white.png"),
+    images: [assetPath("/images/products/fs-ring-white.png")],
     colors: [
       { name: "White Gold", hex: "#E2E6EA" },
       { name: "Soft Gold", hex: "#DFC16E" },
@@ -381,8 +382,8 @@ export const PRODUCTS: Product[] = [
     price: 250,
     moq: 10,
     weightKg: 0.05,
-    image: "/images/products/fs-studs-rose.png",
-    images: ["/images/products/fs-studs-rose.png"],
+    image: assetPath("/images/products/fs-studs-rose.png"),
+    images: [assetPath("/images/products/fs-studs-rose.png")],
     colors: [
       { name: "Rose Gold", hex: "#C87E74" },
       { name: "Silver", hex: "#C4C9CE" },
@@ -894,8 +895,8 @@ export const PRODUCTS: Product[] = [
     price: 1680,
     moq: 3,
     weightKg: 0.85,
-    image: "/images/products/fs-men-jacket.png",
-    images: ["/images/products/fs-men-jacket.png"],
+    image: assetPath("/images/products/fs-men-jacket.png"),
+    images: [assetPath("/images/products/fs-men-jacket.png")],
     colors: [
       { name: "Khaki Tan", hex: "#A88D6A" },
       { name: "Army Green", hex: "#4B5943" },
@@ -919,9 +920,9 @@ export const PRODUCTS: Product[] = [
     price: 440,
     moq: 6,
     weightKg: 0.22,
-    image: "/images/products/fs-men-raglan.png",
+    image: assetPath("/images/products/fs-men-raglan.png"),
     images: [
-      "/images/products/fs-men-raglan.png",
+      assetPath("/images/products/fs-men-raglan.png"),
     ],
     colors: [
       { name: "White / Black", hex: "#2A2D34" },
@@ -944,8 +945,8 @@ export const PRODUCTS: Product[] = [
     price: 620,
     moq: 5,
     weightKg: 0.3,
-    image: "/images/products/fs-men-longsleeve.png",
-    images: ["/images/products/fs-men-longsleeve.png"],
+    image: assetPath("/images/products/fs-men-longsleeve.png"),
+    images: [assetPath("/images/products/fs-men-longsleeve.png")],
     colors: [
       { name: "Slate Blue", hex: "#4D6D8C" },
       { name: "Charcoal", hex: "#3A3F47" },
@@ -970,8 +971,8 @@ export const PRODUCTS: Product[] = [
     price: 2150,
     moq: 2,
     weightKg: 1.05,
-    image: "/images/products/fs-women-winter.png",
-    images: ["/images/products/fs-women-winter.png"],
+    image: assetPath("/images/products/fs-women-winter.png"),
+    images: [assetPath("/images/products/fs-women-winter.png")],
     colors: [
       { name: "Royal Purple", hex: "#5A3D7A" },
       { name: "Deep Teal", hex: "#0E6B7E" },
@@ -994,8 +995,8 @@ export const PRODUCTS: Product[] = [
     price: 1890,
     moq: 3,
     weightKg: 0.9,
-    image: "/images/products/fs-women-moto.png",
-    images: ["/images/products/fs-women-moto.png"],
+    image: assetPath("/images/products/fs-women-moto.png"),
+    images: [assetPath("/images/products/fs-women-moto.png")],
     colors: [
       { name: "Matte Black", hex: "#181A1D" },
       { name: "Espresso", hex: "#4D3326" },
@@ -1017,8 +1018,8 @@ export const PRODUCTS: Product[] = [
     price: 1320,
     moq: 4,
     weightKg: 0.45,
-    image: "/images/products/fs-women-rain.png",
-    images: ["/images/products/fs-women-rain.png"],
+    image: assetPath("/images/products/fs-women-rain.png"),
+    images: [assetPath("/images/products/fs-women-rain.png")],
     colors: [
       { name: "Navy Stripe", hex: "#1E3A5F" },
       { name: "Mustard Yellow", hex: "#D19A22" },
@@ -1339,8 +1340,8 @@ export const PRODUCTS: Product[] = [
     price: 5850,
     moq: 2,
     weightKg: 5.4,
-    image: "/images/products/baby-stroller.jpg",
-    images: ["/images/products/baby-stroller.jpg"],
+    image: assetPath("/images/products/baby-stroller.jpg"),
+    images: [assetPath("/images/products/baby-stroller.jpg")],
     colors: [
       { name: "Sage Green", hex: "#6F8A7B" },
       { name: "Charcoal Gray", hex: "#3B4046" },
@@ -1364,8 +1365,8 @@ export const PRODUCTS: Product[] = [
     price: 1380,
     moq: 3,
     weightKg: 0.68,
-    image: "/images/products/baby-carrier.jpg",
-    images: ["/images/products/baby-carrier.jpg"],
+    image: assetPath("/images/products/baby-carrier.jpg"),
+    images: [assetPath("/images/products/baby-carrier.jpg")],
     colors: [
       { name: "Slate Teal", hex: "#3B6978" },
       { name: "Sand Beige", hex: "#C8B8A2" },
@@ -1389,8 +1390,8 @@ export const PRODUCTS: Product[] = [
     price: 640,
     moq: 6,
     weightKg: 0.55,
-    image: "/images/products/baby-bottle.jpg",
-    images: ["/images/products/baby-bottle.jpg"],
+    image: assetPath("/images/products/baby-bottle.jpg"),
+    images: [assetPath("/images/products/baby-bottle.jpg")],
     colors: [
       { name: "Aqua Teal", hex: "#1F9BA8" },
       { name: "Pure White", hex: "#ECEEEF" },
@@ -1412,8 +1413,8 @@ export const PRODUCTS: Product[] = [
     price: 390,
     moq: 8,
     weightKg: 0.16,
-    image: "/images/products/baby-romper.jpg",
-    images: ["/images/products/baby-romper.jpg"],
+    image: assetPath("/images/products/baby-romper.jpg"),
+    images: [assetPath("/images/products/baby-romper.jpg")],
     colors: [
       { name: "Sky Boat", hex: "#7EB2D4" },
       { name: "Mint Cloud", hex: "#95C4B6" },
@@ -1436,8 +1437,8 @@ export const PRODUCTS: Product[] = [
     price: 280,
     moq: 10,
     weightKg: 0.12,
-    image: "/images/products/baby-shoes.jpg",
-    images: ["/images/products/baby-shoes.jpg"],
+    image: assetPath("/images/products/baby-shoes.jpg"),
+    images: [assetPath("/images/products/baby-shoes.jpg")],
     colors: [
       { name: "Ink / White", hex: "#212529" },
       { name: "Soft Teal", hex: "#2B7A8B" },
@@ -1460,8 +1461,8 @@ export const PRODUCTS: Product[] = [
     price: 520,
     moq: 6,
     weightKg: 0.38,
-    image: "/images/products/baby-blanket.jpg",
-    images: ["/images/products/baby-blanket.jpg"],
+    image: assetPath("/images/products/baby-blanket.jpg"),
+    images: [assetPath("/images/products/baby-blanket.jpg")],
     colors: [
       { name: "Soft Lavender", hex: "#C8B8D0" },
       { name: "Cloud Blue", hex: "#B5CDD9" },
@@ -1484,8 +1485,8 @@ export const PRODUCTS: Product[] = [
     price: 590,
     moq: 6,
     weightKg: 0.65,
-    image: "/images/products/baby-blocks.jpg",
-    images: ["/images/products/baby-blocks.jpg"],
+    image: assetPath("/images/products/baby-blocks.jpg"),
+    images: [assetPath("/images/products/baby-blocks.jpg")],
     colors: [{ name: "Natural Multi", hex: "#D6893A" }],
     description:
       "Sanded smooth beechwood alphabet cubes printed with non-toxic water-based inks to support motor skills, letter recognition, and creative play.",
@@ -1844,8 +1845,8 @@ export const PRODUCTS: Product[] = [
     price: 3850,
     moq: 2,
     weightKg: 0.28,
-    image: "/images/products/fs-hdd.png",
-    images: ["/images/products/fs-hdd.png"],
+    image: assetPath("/images/products/fs-hdd.png"),
+    images: [assetPath("/images/products/fs-hdd.png")],
     colors: [{ name: "Matte Black", hex: "#1A1D21" }],
     description:
       "Compact plug-and-play external storage enclosure supporting USB 3.0 transfer speeds up to 5 Gbps with universal Windows, macOS, and Linux compatibility.",

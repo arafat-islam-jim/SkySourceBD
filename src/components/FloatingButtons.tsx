@@ -9,40 +9,34 @@ export function FloatingButtons() {
 
   return (
     <div
-      className="fixed bottom-20 lg:bottom-5 left-3 lg:left-3.5 z-30 flex flex-col gap-2"
+      className="fixed bottom-20 left-3 z-30 flex flex-col gap-2 lg:hidden"
       aria-label="Quick actions"
     >
       <button
         type="button"
         onClick={() => setFloatingModal("app")}
-        className="flex items-center gap-2 rounded-xl bg-cyan-pale px-3 py-2 text-teal-brand shadow-floating ring-1 ring-teal-brand/15 transition hover:bg-cyan-hover hover:-translate-y-0.5 active:translate-y-0"
+        aria-label="Get App"
+        className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-pale text-teal-brand shadow-floating ring-1 ring-teal-brand/15 transition hover:bg-cyan-hover"
       >
         <Smartphone className="h-4 w-4 shrink-0" strokeWidth={2.2} />
-        <span className="text-[11px] font-semibold whitespace-nowrap hidden sm:inline">
-          Get App
-        </span>
       </button>
 
       <button
         type="button"
         onClick={() => setFloatingModal("chat")}
-        className="flex items-center gap-2 rounded-xl bg-cyan-pale px-3 py-2 text-teal-brand shadow-floating ring-1 ring-teal-brand/15 transition hover:bg-cyan-hover hover:-translate-y-0.5 active:translate-y-0"
+        aria-label="Chat"
+        className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-pale text-teal-brand shadow-floating ring-1 ring-teal-brand/15 transition hover:bg-cyan-hover"
       >
         <MessageCircle className="h-4 w-4 shrink-0" strokeWidth={2.2} />
-        <span className="text-[11px] font-semibold whitespace-nowrap hidden sm:inline">
-          Chat
-        </span>
       </button>
 
       <button
         type="button"
         onClick={() => setFloatingModal("support")}
-        className="flex items-center gap-2 rounded-xl bg-cyan-pale px-3 py-2 text-teal-brand shadow-floating ring-1 ring-teal-brand/15 transition hover:bg-cyan-hover hover:-translate-y-0.5 active:translate-y-0"
+        aria-label="Customer Support"
+        className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-pale text-teal-brand shadow-floating ring-1 ring-teal-brand/15 transition hover:bg-cyan-hover"
       >
         <Headphones className="h-4 w-4 shrink-0" strokeWidth={2.2} />
-        <span className="text-[11px] font-semibold whitespace-nowrap hidden sm:inline">
-          Support
-        </span>
       </button>
     </div>
   );

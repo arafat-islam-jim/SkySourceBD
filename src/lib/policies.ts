@@ -24,15 +24,13 @@ export const BD_DISTRICTS = [
 ];
 
 export const SHIPPING_RATE_TABLE = [
-  { category: "Bags & Backpacks", air: 780, sea: 230, etaAir: "7–12 Days", etaSea: "35–50 Days" },
-  { category: "Jewelry & Imitation", air: 920, sea: 290, etaAir: "7–12 Days", etaSea: "35–50 Days" },
-  { category: "Shoes & Footwear", air: 760, sea: 220, etaAir: "7–12 Days", etaSea: "35–50 Days" },
-  { category: "Beauty & Skincare", air: 890, sea: 270, etaAir: "10–14 Days", etaSea: "40–55 Days" },
-  { category: "Men's & Women's Wear", air: 740, sea: 210, etaAir: "7–12 Days", etaSea: "35–50 Days" },
-  { category: "Eyewear & Sunglasses", air: 820, sea: 250, etaAir: "7–12 Days", etaSea: "35–50 Days" },
-  { category: "Baby Items & Gear", air: 780, sea: 220, etaAir: "7–12 Days", etaSea: "35–50 Days" },
-  { category: "Watches (Analog/Smart)", air: 950, sea: 300, etaAir: "10–14 Days", etaSea: "40–55 Days" },
-  { category: "Gadgets & Electronics", air: 980, sea: 310, etaAir: "10–15 Days", etaSea: "40–55 Days" },
+  { category: "Bag & Backpacks", air: 780, sea: 230, etaAir: "7–12 Days", etaSea: "35–50 Days" },
+  { category: "Women Cloth", air: 740, sea: 210, etaAir: "7–12 Days", etaSea: "35–50 Days" },
+  { category: "T-Shirt & Casual Tops", air: 720, sea: 200, etaAir: "7–12 Days", etaSea: "35–50 Days" },
+  { category: "Food & Pantry Goods", air: 840, sea: 260, etaAir: "10–14 Days", etaSea: "35–50 Days" },
+  { category: "Skin Care Product", air: 890, sea: 270, etaAir: "10–14 Days", etaSea: "40–55 Days" },
+  { category: "Sunglass & Eyewear", air: 820, sea: 250, etaAir: "7–12 Days", etaSea: "35–50 Days" },
+  { category: "Watch (Analog/Steel)", air: 950, sea: 300, etaAir: "10–14 Days", etaSea: "40–55 Days" },
 ];
 
 export const ABOUT_HIGHLIGHTS = [

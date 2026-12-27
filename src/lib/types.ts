@@ -1,14 +1,11 @@
 export type CategorySlug =
-  | "bags"
-  | "jewelry"
-  | "shoes"
-  | "beauty"
-  | "mens-wear"
-  | "women-wear"
-  | "eyewear"
-  | "baby-items"
-  | "watches"
-  | "gadgets";
+  | "bag"
+  | "women-cloth"
+  | "t-shirt"
+  | "food"
+  | "skin-care"
+  | "sunglass"
+  | "watch";
 
 export interface CategoryInfo {
   slug: CategorySlug;
@@ -36,6 +33,7 @@ export interface Product {
   description: string;
   specs: Record<string, string>;
   supplierOrigin: string;
+  keywords?: string[];
 }
 
 export type ShippingMethod = "air" | "sea";
@@ -52,7 +50,12 @@ export interface CartItem {
 export interface OrderRecord {
   id: string;
   createdAt: string;
-  status: "Confirmed" | "Sourcing in China" | "In Transit" | "Ready for Delivery" | "Delivered";
+  status:
+    | "Confirmed"
+    | "Sourcing in China"
+    | "In Transit"
+    | "Ready for Delivery"
+    | "Delivered";
   customer: {
     name: string;
     phone: string;

@@ -22,10 +22,30 @@ import { BRAND } from "@/lib/brand";
 import { PRODUCTS } from "@/data/products";
 
 const IMAGE_SEARCH_SAMPLES = [
-  { label: "Handbag", query: "handbag", image: PRODUCTS[0].image },
-  { label: "Sneakers", query: "sneakers", image: PRODUCTS[14].image },
-  { label: "Sunglasses", query: "sunglasses", image: PRODUCTS[42].image },
-  { label: "Watch", query: "watch", image: PRODUCTS[56].image },
+  {
+    label: "Bag",
+    query: "bag",
+    image: PRODUCTS.find((p) => p.category === "bag")?.image ?? PRODUCTS[0].image,
+  },
+  {
+    label: "T-Shirt",
+    query: "t shirt",
+    image:
+      PRODUCTS.find((p) => p.category === "t-shirt")?.image ?? PRODUCTS[0].image,
+  },
+  {
+    label: "Sunglass",
+    query: "sunglass",
+    image:
+      PRODUCTS.find((p) => p.category === "sunglass")?.image ??
+      PRODUCTS[0].image,
+  },
+  {
+    label: "Watch",
+    query: "watch",
+    image:
+      PRODUCTS.find((p) => p.category === "watch")?.image ?? PRODUCTS[0].image,
+  },
 ];
 
 export function FloatingModals() {

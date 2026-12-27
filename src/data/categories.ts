@@ -2,64 +2,46 @@ import type { CategoryInfo, CategorySlug } from "@/lib/types";
 
 export const CATEGORIES: CategoryInfo[] = [
   {
-    slug: "bags",
-    name: "Bags",
+    slug: "bag",
+    name: "Bag",
     description:
       "Wholesale women's handbags, leather totes, crossbody purses, travel backpacks, and bulk luggage sourced directly from Guangzhou & Yiwu factories.",
   },
   {
-    slug: "jewelry",
-    name: "Jewelry",
+    slug: "women-cloth",
+    name: "Women Cloth",
     description:
-      "High-margin imitation and gold-plated earrings, bracelets, rings, and bridal sets crafted for Bangladeshi boutiques and online sellers.",
+      "Boutique dresses, winter outerwear, tailored suits, casual frocks, and modern women's clothing ready for wholesale resale across Bangladesh.",
   },
   {
-    slug: "shoes",
-    name: "Shoes",
+    slug: "t-shirt",
+    name: "T-Shirt",
     description:
-      "Direct factory sneakers, formal heels, casual loafers, and seasonal footwear in bulk cartons with full size assortments.",
+      "Heavyweight combed cotton T-shirts, raglan tees, long-sleeve pullovers, and casual shirts sourced directly from apparel factories at low MOQ.",
   },
   {
-    slug: "beauty",
-    name: "Beauty",
+    slug: "food",
+    name: "Food",
     description:
-      "Trending cosmetics, skincare essentials, lipsticks, palettes, and personal care fragrances packaged safely for air and sea import.",
+      "Wholesale packaged food essentials, organic honey, coffee, cooking oil, milk, juice, protein powder, and bulk pantry groceries.",
   },
   {
-    slug: "mens-wear",
-    name: "Mens Wear",
+    slug: "skin-care",
+    name: "Skin Care Product",
     description:
-      "Cotton shirts, check flannels, casual t-shirts, jackets, and seasonal menswear ready for wholesale resale across Bangladesh.",
+      "Daily skin care essentials, body wash, moisturizing lotions, hand soaps, setting powders, lipsticks, and beauty cosmetics packed safely for import.",
   },
   {
-    slug: "women-wear",
-    name: "Women Wear",
+    slug: "sunglass",
+    name: "Sunglass",
     description:
-      "Boutique dresses, winter outerwear, casual tops, and modern modest silhouettes sourced at competitive MOQ tiers.",
+      "UV400 polarized sunglasses, classic metal bridge frames, sport driving shades, and fashion eyewear with protective retail pouches.",
   },
   {
-    slug: "eyewear",
-    name: "Eyewear",
+    slug: "watch",
+    name: "Watch",
     description:
-      "UV400 polarized sunglasses, acetate optical frames, and seasonal fashion eyewear with protective retail cases.",
-  },
-  {
-    slug: "baby-items",
-    name: "Baby Items",
-    description:
-      "Foldable strollers, ergonomic carriers, feeding sets, organic cotton rompers, soft blankets, and Montessori wooden toys.",
-  },
-  {
-    slug: "watches",
-    name: "Watches",
-    description:
-      "Men's and women's stainless steel, leather-strap, and minimalist quartz wristwatches shipped with shock-proof packaging.",
-  },
-  {
-    slug: "gadgets",
-    name: "Gadgets",
-    description:
-      "Wireless earbuds, chargers, smartwatches, mobile accessories, and high-demand consumer electronics directly from Shenzhen.",
+      "Men's and women's stainless steel, leather-strap, and minimalist quartz wristwatches shipped with shock-proof gift box packaging.",
   },
 ];
 

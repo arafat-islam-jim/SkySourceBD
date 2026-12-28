@@ -14,7 +14,6 @@ import {
   ShoppingCart,
   Zap,
   Heart,
-  Sparkles,
   MapPin,
   Package,
   ShieldCheck,
@@ -24,7 +23,6 @@ import { getCategoryBySlug } from "@/data/categories";
 import { calculateItemPricing, formatBDT } from "@/lib/pricing";
 import { BRAND } from "@/lib/brand";
 import { useStore } from "@/context/StoreContext";
-import { ProductCarousel } from "@/components/ProductCarousel";
 
 interface ProductDetailClientProps {
   product: Product;
@@ -447,17 +445,6 @@ export function ProductDetailClient({
             className="max-h-[420px] w-auto object-contain rounded-xl"
           />
         </div>
-      </section>
-
-      {/* AI Suggest Related Products */}
-      <section className="space-y-3.5">
-        <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-teal-brand text-white">
-            <Sparkles className="h-4 w-4" />
-          </span>
-          <h2 className="text-xl sm:text-2xl font-bold text-navy">AI Suggest</h2>
-        </div>
-        <ProductCarousel products={related} />
       </section>
 
       {/* Sticky Mobile Bottom Bar */}

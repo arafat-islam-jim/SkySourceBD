@@ -3,26 +3,25 @@
 import React, { Suspense, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import { CatalogBrowser } from "@/components/CatalogBrowser";
-import { searchProducts, getSuggestedProducts } from "@/data/products";
+import { searchProducts } from "@/data/products";
 
 function SearchResultsInner() {
   const params = useSearchParams();
   const query = params.get("q") ?? "";
 
   const results = useMemo(() => searchProducts(query), [query]);
-  const suggested = useMemo(() => getSuggestedProducts(undefined, undefined, 8), []);
 
   return (
     <CatalogBrowser
       title={query.trim() ? `Search: "${query.trim()}"` : "All Wholesale Products"}
       subtitle={
         query.trim()
-          ? `Browse China-to-Bangladesh wholesale matches for "${query.trim()}".`
-          : "Explore our complete verified catalog across 10 sourcing categories."
+          ? `Showing exact matching results for "${query.trim()}".`
+          : "Explore our complete verified catalog across 7 sourcing categories."
       }
       products={results}
-      suggestedProducts={suggested}
-      showAiSuggest={true}
+      suggestedProducts={[]}
+      showAiSuggest={false}
     />
   );
 }

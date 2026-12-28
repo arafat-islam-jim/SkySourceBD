@@ -1,7 +1,7 @@
 import React from "react";
 import { notFound } from "next/navigation";
 import { CATEGORIES, getCategoryBySlug, isValidCategorySlug } from "@/data/categories";
-import { getProductsByCategory, getSuggestedProducts } from "@/data/products";
+import { getProductsByCategory } from "@/data/products";
 import { CatalogBrowser } from "@/components/CatalogBrowser";
 
 export function generateStaticParams() {
@@ -20,14 +20,14 @@ export default async function CategoryPage({
 
   const info = getCategoryBySlug(category)!;
   const products = getProductsByCategory(category);
-  const suggested = getSuggestedProducts(undefined, category, 8);
 
   return (
     <CatalogBrowser
       title={info.name}
       subtitle={info.description}
       products={products}
-      suggestedProducts={suggested}
+      suggestedProducts={[]}
+      showAiSuggest={false}
     />
   );
 }

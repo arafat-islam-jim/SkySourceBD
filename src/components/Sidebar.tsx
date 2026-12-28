@@ -196,30 +196,6 @@ export function Sidebar() {
           </div>
 
           <div className="flex-1">{renderNav()}</div>
-
-          <div className="mx-3 mt-3 mb-5 rounded-xl bg-teal-light/80 p-3 text-center">
-            <p className="text-[11px] font-semibold text-teal-brand">
-              Direct China Import
-            </p>
-            <p className="mt-1 text-[10px] leading-relaxed text-muted">
-              Air &amp; Sea bulk shipping with full customs clearance.
-            </p>
-            <div className="mt-2.5 flex flex-col gap-1.5">
-              <Link
-                href="/shipping-charge"
-                className="block rounded-full bg-teal-brand px-3 py-1.5 text-[10px] font-semibold text-white transition hover:bg-teal-dark"
-              >
-                View Rates
-              </Link>
-              <button
-                type="button"
-                onClick={() => setFloatingModal("app")}
-                className="block rounded-full bg-white px-3 py-1.5 text-[10px] font-semibold text-teal-brand ring-1 ring-teal-brand/20 transition hover:bg-cyan-pale"
-              >
-                Get App
-              </button>
-            </div>
-          </div>
         </div>
       </aside>
 
@@ -248,17 +224,7 @@ export function Sidebar() {
               </p>
               {renderNav(() => setMobileSidebarOpen(false))}
             </div>
-            <div className="border-t border-line p-3 bg-surface/60 space-y-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileSidebarOpen(false);
-                  setFloatingModal("app");
-                }}
-                className="block w-full rounded-full bg-teal-brand py-2 text-center text-xs font-semibold text-white"
-              >
-                Get App
-              </button>
+            <div className="border-t border-line p-3 bg-surface/60">
               <Link
                 href="/wishlist"
                 onClick={() => setMobileSidebarOpen(false)}

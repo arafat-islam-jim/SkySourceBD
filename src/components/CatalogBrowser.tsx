@@ -5,12 +5,10 @@ import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   SlidersHorizontal,
-  Sparkles,
   PackageSearch,
 } from "lucide-react";
 import type { Product } from "@/lib/types";
 import { ProductCard } from "./ProductCard";
-import { ProductCarousel } from "./ProductCarousel";
 import { FilterDrawer, type FilterState } from "./FilterDrawer";
 
 const INITIAL_FILTERS: FilterState = {
@@ -114,24 +112,6 @@ export function CatalogBrowser({
           )}
         </button>
       </div>
-
-      {/* AI Suggest carousel */}
-      {showAiSuggest && suggestedProducts.length > 0 && (
-        <section className="rounded-2xl border border-teal-brand/15 bg-gradient-to-r from-cyan-pale/45 via-white to-white p-4 sm:p-5 space-y-3">
-          <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-teal-brand text-white">
-              <Sparkles className="h-4 w-4" />
-            </span>
-            <h2 className="text-base sm:text-lg font-bold text-navy">
-              AI Suggest
-            </h2>
-            <span className="rounded-full bg-cyan-pale px-2.5 py-0.5 text-[10px] font-semibold text-teal-brand">
-              High-Demand Picks
-            </span>
-          </div>
-          <ProductCarousel products={suggestedProducts} />
-        </section>
-      )}
 
       {/* Results count & active filter reset */}
       <div className="flex items-center justify-between text-xs text-muted">

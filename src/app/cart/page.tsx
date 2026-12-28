@@ -15,12 +15,13 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
-import { getProductById } from "@/data/products";
+import { useCatalog } from "@/context/CatalogContext";
 import { calculateItemPricing, formatBDT } from "@/lib/pricing";
 import { BRAND } from "@/lib/brand";
 
 export default function CartPage() {
   const router = useRouter();
+  const { getProductById } = useCatalog();
   const {
     hydrated,
     cart,

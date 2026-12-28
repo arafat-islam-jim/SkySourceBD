@@ -13,7 +13,7 @@ import {
   ShoppingCart,
 } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
-import { getProductById } from "@/data/products";
+import { useCatalog } from "@/context/CatalogContext";
 import { calculateItemPricing, formatBDT } from "@/lib/pricing";
 import { BD_DISTRICTS } from "@/lib/policies";
 import { BRAND } from "@/lib/brand";
@@ -51,6 +51,7 @@ const PAYMENT_OPTIONS: Array<{
 
 export default function CheckoutPage() {
   const router = useRouter();
+  const { getProductById } = useCatalog();
   const { hydrated, cart, user, getCartTotals, placeOrder, showToast } =
     useStore();
 

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import "./globals.css";
 import { StoreProvider } from "@/context/StoreContext";
+import { CatalogProvider } from "@/context/CatalogContext";
 import { AppShell } from "@/components/AppShell";
 import { BRAND } from "@/lib/brand";
 
@@ -25,9 +26,11 @@ export default function RootLayout({
   return (
     <html lang="en" className={poppins.variable}>
       <body className="font-sans antialiased bg-surface text-navy">
-        <StoreProvider>
-          <AppShell>{children}</AppShell>
-        </StoreProvider>
+        <CatalogProvider>
+          <StoreProvider>
+            <AppShell>{children}</AppShell>
+          </StoreProvider>
+        </CatalogProvider>
       </body>
     </html>
   );

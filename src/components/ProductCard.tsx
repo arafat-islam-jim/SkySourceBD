@@ -6,6 +6,7 @@ import { ShoppingCart } from "lucide-react";
 import type { Product } from "@/lib/types";
 import { formatBDT } from "@/lib/pricing";
 import { useStore } from "@/context/StoreContext";
+import { useCatalog } from "@/context/CatalogContext";
 
 interface ProductCardProps {
   product: Product;
@@ -13,6 +14,10 @@ interface ProductCardProps {
 
 export function ProductCard({ product }: ProductCardProps) {
   const { addToCart } = useStore();
+  const { isLiveSynced } = useCatalog();
+  const href = isLiveSynced
+    ? `/product?id=${encodeURIComponent(product.id)}`
+    : `/product/${product.id}`;
 
   const handleQuickAdd = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -32,7 +37,7 @@ export function ProductCard({ product }: ProductCardProps) {
 
   return (
     <Link
-      href={`/product/${product.id}`}
+      href={href}
       className="group flex flex-col overflow-hidden rounded-[14px] border border-line bg-white shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-teal-brand/35 hover:shadow-card-hover h-full"
     >
       {/* Square edge-to-edge product image */}

@@ -1,20 +1,24 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { HeroCarousel } from "@/components/HeroCarousel";
 import { ProductCarousel } from "@/components/ProductCarousel";
-import { CATEGORIES } from "@/data/categories";
-import { getProductsByCategory } from "@/data/products";
+import { useCatalog } from "@/context/CatalogContext";
 
 export default function HomePage() {
+  const { categories, getProductsByCategory } = useCatalog();
+
   return (
     <div className="space-y-7 sm:space-y-9">
       {/* Hero Coverflow Carousel */}
       <HeroCarousel />
 
-      {/* Category Product Sections in exact order */}
-      {CATEGORIES.map((category) => {
+      {/* Category Product Sections */}
+      {categories.map((category) => {
         const items = getProductsByCategory(category.slug);
+        if (items.length === 0) return null;
         return (
           <section key={category.slug} className="space-y-3.5">
             <div className="flex items-center justify-between gap-3">

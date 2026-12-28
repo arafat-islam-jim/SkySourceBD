@@ -14,11 +14,12 @@ import {
 } from "lucide-react";
 import { Logo } from "./Logo";
 import { useStore } from "@/context/StoreContext";
-import { searchProducts } from "@/data/products";
+import { useCatalog } from "@/context/CatalogContext";
 import { formatBDT } from "@/lib/pricing";
 
 export function Header() {
   const router = useRouter();
+  const { searchProducts, isLiveSynced } = useCatalog();
   const {
     cartCount,
     wishlistCount,
@@ -126,7 +127,11 @@ export function Header() {
                       {suggestions.map((product) => (
                         <li key={product.id}>
                           <Link
-                            href={`/product/${product.id}`}
+                            href={
+                              isLiveSynced
+                                ? `/product?id=${encodeURIComponent(product.id)}`
+                                : `/product/${product.id}`
+                            }
                             onClick={() => setShowDropdown(false)}
                             className="flex items-center gap-3 px-4 py-2.5 transition hover:bg-teal-light/50"
                           >

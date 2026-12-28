@@ -3,12 +3,17 @@
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
-import { HERO_BANNERS } from "@/data/banners";
+import { useCatalog } from "@/context/CatalogContext";
 
 export function HeroCarousel() {
+  const { banners } = useCatalog();
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
-  const count = HERO_BANNERS.length;
+  const count = banners.length;
+
+  useEffect(() => {
+    if (active >= count) setActive(0);
+  }, [active, count]);
 
   const next = useCallback(() => {
     setActive((prev) => (prev + 1) % count);
@@ -39,7 +44,7 @@ export function HeroCarousel() {
       aria-label="Featured promotions"
     >
       <div className="relative mx-auto h-[210px] sm:h-[265px] md:h-[310px] lg:h-[340px] w-full">
-        {HERO_BANNERS.map((banner, index) => {
+        {banners.map((banner, index) => {
           const offset = getOffset(index);
           const isCenter = offset === 0;
           const isLeft = offset === -1;
@@ -146,7 +151,7 @@ export function HeroCarousel() {
 
       {/* Pagination dots */}
       <div className="mt-3 flex items-center justify-center gap-2">
-        {HERO_BANNERS.map((banner, i) => (
+        {banners.map((banner, i) => (
           <button
             key={banner.id}
             type="button"

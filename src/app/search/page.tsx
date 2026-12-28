@@ -3,13 +3,14 @@
 import React, { Suspense, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import { CatalogBrowser } from "@/components/CatalogBrowser";
-import { searchProducts } from "@/data/products";
+import { useCatalog } from "@/context/CatalogContext";
 
 function SearchResultsInner() {
   const params = useSearchParams();
   const query = params.get("q") ?? "";
+  const { searchProducts } = useCatalog();
 
-  const results = useMemo(() => searchProducts(query), [query]);
+  const results = useMemo(() => searchProducts(query), [query, searchProducts]);
 
   return (
     <CatalogBrowser

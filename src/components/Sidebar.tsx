@@ -19,13 +19,12 @@ import {
   Headphones,
   X,
 } from "lucide-react";
-import { CATEGORIES } from "@/data/categories";
-import type { CategorySlug } from "@/lib/types";
 import { useStore } from "@/context/StoreContext";
+import { useCatalog } from "@/context/CatalogContext";
 import { Logo } from "./Logo";
 
 const CATEGORY_ICONS: Record<
-  CategorySlug,
+  string,
   React.ComponentType<{ className?: string; strokeWidth?: number }>
 > = {
   bag: ShoppingBag,
@@ -39,6 +38,7 @@ const CATEGORY_ICONS: Record<
 
 export function Sidebar() {
   const pathname = usePathname();
+  const { categories } = useCatalog();
   const { mobileSidebarOpen, setMobileSidebarOpen, setFloatingModal } =
     useStore();
 
@@ -105,8 +105,8 @@ export function Sidebar() {
 
         {productsOpen && (
           <ul className="mt-1 ml-3.5 space-y-0.5 border-l-2 border-teal-light pl-2">
-            {CATEGORIES.map((category) => {
-              const Icon = CATEGORY_ICONS[category.slug];
+            {categories.map((category) => {
+              const Icon = CATEGORY_ICONS[category.slug] ?? ShoppingBag;
               const href = `/shop/${category.slug}`;
               const active = pathname === href;
 

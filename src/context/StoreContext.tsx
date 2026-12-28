@@ -14,8 +14,11 @@ import type {
   ShippingMethod,
   UserProfile,
 } from "@/lib/types";
-import { getProductById } from "@/data/products";
+import { useCatalog } from "@/context/CatalogContext";
 import { calculateItemPricing } from "@/lib/pricing";
+
+const ADMIN_API_BASE =
+  process.env.NEXT_PUBLIC_ADMIN_API_URL || "http://localhost:3001";
 
 export type FloatingModalType = "app" | "chat" | "support" | "image-search" | null;
 
@@ -128,6 +131,7 @@ const SAMPLE_ORDER: OrderRecord = {
 };
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
+  const { getProductById } = useCatalog();
   const [hydrated, setHydrated] = useState(false);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<string[]>([]);
@@ -256,7 +260,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         showToast(`Added ${safeQty} × ${product.title.slice(0, 28)}... to cart`);
       }
     },
-    [showToast]
+    [showToast, getProductById]
   );
 
   const removeFromCart = useCallback(
@@ -276,7 +280,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         return { ...item, quantity: Math.max(minQty, quantity) };
       })
     );
-  }, []);
+  }, [getProductById]);
 
   const updateCartShipping = useCallback(
     (cartItemId: string, method: ShippingMethod) => {
@@ -344,7 +348,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       dueOnDelivery,
       totalWeight: Math.round(totalWeight * 100) / 100,
     };
-  }, [cart]);
+  }, [cart, getProductById]);
 
   const placeOrder = useCallback(
     ({
@@ -413,9 +417,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       if (!singleItem) {
         setCart([]);
       }
+      // Best-effort sync to Admin Panel database (when running locally)
+      fetch(`${ADMIN_API_BASE}/api/storefront`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ customer, paymentMethod, items, shippingCharge }),
+      }).catch(() => {});
       return newOrder;
     },
-    [cart]
+    [cart, getProductById]
   );
 
   const loginUser = useCallback(

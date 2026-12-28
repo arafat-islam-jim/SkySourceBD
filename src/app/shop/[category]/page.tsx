@@ -1,8 +1,7 @@
 import React from "react";
 import { notFound } from "next/navigation";
 import { CATEGORIES, getCategoryBySlug, isValidCategorySlug } from "@/data/categories";
-import { getProductsByCategory } from "@/data/products";
-import { CatalogBrowser } from "@/components/CatalogBrowser";
+import { CategoryPageClient } from "@/components/CategoryPageClient";
 
 export function generateStaticParams() {
   return CATEGORIES.map((c) => ({ category: c.slug }));
@@ -19,15 +18,11 @@ export default async function CategoryPage({
   }
 
   const info = getCategoryBySlug(category)!;
-  const products = getProductsByCategory(category);
-
   return (
-    <CatalogBrowser
-      title={info.name}
-      subtitle={info.description}
-      products={products}
-      suggestedProducts={[]}
-      showAiSuggest={false}
+    <CategoryPageClient
+      slug={category}
+      fallbackName={info.name}
+      fallbackDescription={info.description}
     />
   );
 }

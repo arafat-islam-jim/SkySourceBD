@@ -13,13 +13,14 @@ import {
   Trash2,
 } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
-import { getProductById } from "@/data/products";
+import { useCatalog } from "@/context/CatalogContext";
 import { formatBDT } from "@/lib/pricing";
 
 type TabKey = "orders" | "wishlist" | "profile";
 
 function AccountInner() {
   const router = useRouter();
+  const { getProductById } = useCatalog();
   const params = useSearchParams();
   const initialTab = (params.get("tab") as TabKey) || "orders";
   const [tab, setTab] = useState<TabKey>(initialTab);

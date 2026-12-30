@@ -157,7 +157,7 @@ export default function CartPage() {
                             onClick={() =>
                               updateCartQuantity(item.id, item.quantity - 1)
                             }
-                            disabled={item.quantity <= product.moq}
+                            disabled={item.quantity <= 1}
                             aria-label="Decrease quantity"
                             className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-teal-brand shadow-sm disabled:opacity-40"
                           >

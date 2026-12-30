@@ -227,7 +227,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     }) => {
       const product = getProductById(productId);
       if (!product) return;
-      const safeQty = Math.max(product.moq, quantity);
+      const safeQty = Math.max(1, quantity);
       const itemId = `${productId}::${color}`;
 
       setCart((prev) => {
@@ -237,7 +237,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             item.id === itemId
               ? {
                   ...item,
-                  quantity: Math.max(product.moq, item.quantity + safeQty),
+                  quantity: Math.max(1, item.quantity + safeQty),
                   shippingMethod,
                 }
               : item
@@ -275,12 +275,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setCart((prev) =>
       prev.map((item) => {
         if (item.id !== cartItemId) return item;
-        const product = getProductById(item.productId);
-        const minQty = product?.moq ?? 1;
-        return { ...item, quantity: Math.max(minQty, quantity) };
+        return { ...item, quantity: Math.max(1, quantity) };
       })
     );
-  }, [getProductById]);
+  }, []);
 
   const updateCartShipping = useCallback(
     (cartItemId: string, method: ShippingMethod) => {

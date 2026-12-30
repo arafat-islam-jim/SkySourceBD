@@ -24,7 +24,11 @@ export interface Product {
   slug: string;
   title: string;
   category: CategorySlug;
-  price: number; // Unit price in BDT (৳)
+  price: number; // Current / sale price in BDT (৳)
+  regularPrice?: number; // Original MRP price before discount
+  sku?: string;
+  brand?: string;
+  stockQty?: number;
   moq: number; // Minimum Order Quantity
   weightKg: number; // Per-unit weight in KG
   image: string;

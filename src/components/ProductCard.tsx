@@ -30,7 +30,7 @@ export function ProductCard({ product }: ProductCardProps) {
       productId: product.id,
       color: defaultColor.name,
       colorHex: defaultColor.hex,
-      quantity: product.moq,
+      quantity: 1,
       shippingMethod: "air",
     });
   };

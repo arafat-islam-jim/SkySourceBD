@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useCallback } from "react";
-import { Package, AlertTriangle, XCircle, Layers, SlidersHorizontal } from "lucide-react";
+import { Package, AlertTriangle, XCircle, Layers, SlidersHorizontal, Search } from "lucide-react";
 import { Card, LoadingTable, Modal, PageHeader, StatCard, StatusBadge, btnPrimaryCls, btnSecondaryCls, inputCls } from "@/components/ui";
 import { useAdmin } from "@/components/AdminProviders";
 import { apiFetch, formatDateTime } from "@/lib/format";
@@ -31,24 +31,27 @@ interface HistRow {
 export default function InventoryPage() {
   const { toast, can } = useAdmin();
   const [filter, setFilter] = useState("ALL");
+  const [q, setQ] = useState("");
   const [products, setProducts] = useState<InvProduct[]>([]);
   const [history, setHistory] = useState<HistRow[]>([]);
   const [summary, setSummary] = useState({ totalSkus: 0, totalUnits: 0, lowStock: 0, outOfStock: 0 });
   const [loading, setLoading] = useState(true);
   const [target, setTarget] = useState<InvProduct | null>(null);
-  const [form, setForm] = useState({ mode: "ADD", quantity: "10", reason: "Warehouse restock", reference: "" });
+  const [form, setForm] = useState({ mode: "ADD", quantity: "10", reorderLevel: "10", reason: "Warehouse restock", reference: "" });
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await apiFetch<{ products: InvProduct[]; history: HistRow[]; summary: typeof summary }>(`/api/inventory?filter=${filter}`);
+      const qs = new URLSearchParams({ filter });
+      if (q.trim()) qs.set("q", q.trim());
+      const res = await apiFetch<{ products: InvProduct[]; history: HistRow[]; summary: typeof summary }>(`/api/inventory?${qs.toString()}`);
       setProducts(res.products);
       setHistory(res.history);
       setSummary(res.summary);
     } finally {
       setLoading(false);
     }
-  }, [filter]);
+  }, [filter, q]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -58,7 +61,7 @@ export default function InventoryPage() {
     try {
       await apiFetch("/api/inventory", {
         method: "POST",
-        body: JSON.stringify({ productId: target.id, ...form, quantity: Number(form.quantity) }),
+        body: JSON.stringify({ productId: target.id, ...form, quantity: Number(form.quantity), reorderLevel: Number(form.reorderLevel) }),
       });
       toast(`Updated stock for ${target.sku}`);
       setTarget(null);
@@ -79,12 +82,18 @@ export default function InventoryPage() {
         <StatCard label="Out of Stock" value={summary.outOfStock} icon={<XCircle className="h-5 w-5" />} tone="rose" />
       </div>
 
-      <div className="flex gap-2">
-        {[{ k: "ALL", l: "All Stock" }, { k: "LOW", l: "Low Stock" }, { k: "OUT", l: "Out of Stock" }].map((f) => (
-          <button key={f.k} type="button" onClick={() => setFilter(f.k)} className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold ${filter === f.k ? "bg-brand-600 text-white" : "border border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"}`}>
-            {f.l}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex gap-2">
+          {[{ k: "ALL", l: "All Stock" }, { k: "LOW", l: "Low Stock" }, { k: "OUT", l: "Out of Stock" }].map((f) => (
+            <button key={f.k} type="button" onClick={() => setFilter(f.k)} className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold ${filter === f.k ? "bg-brand-600 text-white" : "border border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"}`}>
+              {f.l}
+            </button>
+          ))}
+        </div>
+        <div className="relative min-w-[220px]">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search SKU or product..." className={`${inputCls} pl-9`} />
+        </div>
       </div>
 
       <Card className="overflow-hidden">
@@ -111,7 +120,7 @@ export default function InventoryPage() {
                     <td className="px-4 py-3"><StatusBadge status={p.stockQty === 0 ? "OUT_OF_STOCK" : p.status} /></td>
                     <td className="px-4 py-3 text-right">
                       {can("inventory", "write") && (
-                        <button type="button" onClick={() => { setTarget(p); setForm({ mode: "ADD", quantity: "10", reason: "Warehouse restock", reference: "" }); }} className={btnSecondaryCls}>
+                        <button type="button" onClick={() => { setTarget(p); setForm({ mode: "ADD", quantity: "10", reorderLevel: String(p.lowStockLevel), reason: "Warehouse restock", reference: "" }); }} className={btnSecondaryCls}>
                           <SlidersHorizontal className="h-3.5 w-3.5" /> Adjust
                         </button>
                       )}
@@ -156,7 +165,10 @@ export default function InventoryPage() {
             <option value="REMOVE">Remove Stock (-)</option>
             <option value="SET">Set Exact Quantity (=)</option>
           </select>
-          <input type="number" min="0" required value={form.quantity} onChange={(e) => setForm({ ...form, quantity: e.target.value })} className={inputCls} placeholder="Quantity" />
+          <div className="grid grid-cols-2 gap-2">
+            <div><label className="mb-1 block text-[11px] font-semibold">Quantity</label><input type="number" min="0" required value={form.quantity} onChange={(e) => setForm({ ...form, quantity: e.target.value })} className={inputCls} /></div>
+            <div><label className="mb-1 block text-[11px] font-semibold">Reorder Level</label><input type="number" min="0" required value={form.reorderLevel} onChange={(e) => setForm({ ...form, reorderLevel: e.target.value })} className={inputCls} /></div>
+          </div>
           <input required value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })} className={inputCls} placeholder="Reason" />
           <input value={form.reference} onChange={(e) => setForm({ ...form, reference: e.target.value })} className={inputCls} placeholder="Reference PO # (optional)" />
           <div className="flex justify-end gap-2">

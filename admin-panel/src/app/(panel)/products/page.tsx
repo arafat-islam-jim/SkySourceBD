@@ -69,8 +69,12 @@ const EMPTY_FORM = {
   size: "",
   color: "",
   isFeatured: false,
+  isBestSeller: false,
+  isNewArrival: false,
+  isFlashSale: false,
   status: "ACTIVE",
   images: [] as string[],
+  variants: [] as Array<{ sku: string; size: string; color: string; price: string; stockQty: string }>,
 };
 
 function ProductsInner() {
@@ -83,6 +87,7 @@ function ProductsInner() {
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState(params.get("q") || "");
   const [catFilter, setCatFilter] = useState("");
+  const [brandFilter, setBrandFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState({ page: 1, pages: 1, total: 0 });
@@ -103,6 +108,7 @@ function ProductsInner() {
       const qs = new URLSearchParams({ page: String(page), limit: "10" });
       if (q.trim()) qs.set("q", q.trim());
       if (catFilter) qs.set("categoryId", catFilter);
+      if (brandFilter) qs.set("brandId", brandFilter);
       if (statusFilter) qs.set("status", statusFilter);
       const res = await apiFetch<{ items: ProductItem[]; pagination: { page: number; pages: number; total: number } }>(`/api/products?${qs.toString()}`);
       setItems(res.items);
@@ -112,7 +118,7 @@ function ProductsInner() {
     } finally {
       setLoading(false);
     }
-  }, [page, q, catFilter, statusFilter, toast]);
+  }, [page, q, catFilter, brandFilter, statusFilter, toast]);
 
   useEffect(() => {
     load();
@@ -145,8 +151,18 @@ function ProductsInner() {
       size: p.size ?? "",
       color: p.color ?? "",
       isFeatured: p.isFeatured,
+      isBestSeller: p.isBestSeller,
+      isNewArrival: p.isNewArrival,
+      isFlashSale: p.isFlashSale,
       status: p.status,
       images: p.images.map((i) => i.url),
+      variants: p.variants.map((v) => ({
+        sku: v.sku,
+        size: v.size ?? "",
+        color: v.color ?? "",
+        price: String(v.price),
+        stockQty: String(v.stockQty),
+      })),
     });
     setModalOpen(true);
   };
@@ -178,6 +194,15 @@ function ProductsInner() {
         discountPrice: form.discountPrice ? Number(form.discountPrice) : null,
         stockQty: Number(form.stockQty),
         lowStockLevel: Number(form.lowStockLevel),
+        variants: form.variants
+          .filter((v) => v.sku.trim())
+          .map((v) => ({
+            sku: v.sku.trim(),
+            size: v.size || null,
+            color: v.color || null,
+            price: Number(v.price) || Number(form.regularPrice),
+            stockQty: Number(v.stockQty) || 0,
+          })),
       };
       if (editingId) {
         await apiFetch(`/api/products/${editingId}`, { method: "PATCH", body: JSON.stringify(payload) });
@@ -287,6 +312,10 @@ function ProductsInner() {
           <select value={catFilter} onChange={(e) => { setCatFilter(e.target.value); setPage(1); }} className={`${inputCls} w-auto`}>
             <option value="">All Categories</option>
             {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+          <select value={brandFilter} onChange={(e) => { setBrandFilter(e.target.value); setPage(1); }} className={`${inputCls} w-auto`}>
+            <option value="">All Brands</option>
+            {brands.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
           </select>
           <select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }} className={`${inputCls} w-auto`}>
             <option value="">All Status</option>
@@ -497,10 +526,50 @@ function ProductsInner() {
             </div>
           </div>
 
-          <label className="flex items-center gap-2 text-xs font-semibold">
-            <input type="checkbox" checked={form.isFeatured} onChange={(e) => setForm({ ...form, isFeatured: e.target.checked })} />
-            Featured Product
-          </label>
+          {/* Product Variants Builder */}
+          <div className="space-y-2 rounded-xl border border-slate-200 p-3.5 dark:border-slate-800">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-semibold">Product Variants (Optional)</label>
+              <button
+                type="button"
+                onClick={() =>
+                  setForm((f) => ({
+                    ...f,
+                    variants: [
+                      ...f.variants,
+                      {
+                        sku: `${f.sku || "SKU"}-V${f.variants.length + 1}`,
+                        size: "",
+                        color: "",
+                        price: f.discountPrice || f.regularPrice || "0",
+                        stockQty: "10",
+                      },
+                    ],
+                  }))
+                }
+                className="text-[11px] font-semibold text-brand-600 hover:underline"
+              >
+                + Add Variant
+              </button>
+            </div>
+            {form.variants.map((v, idx) => (
+              <div key={idx} className="grid grid-cols-2 sm:grid-cols-6 gap-2 items-center">
+                <input placeholder="SKU" value={v.sku} onChange={(e) => setForm((f) => ({ ...f, variants: f.variants.map((x, i) => i === idx ? { ...x, sku: e.target.value } : x) }))} className={inputCls} />
+                <input placeholder="Size" value={v.size} onChange={(e) => setForm((f) => ({ ...f, variants: f.variants.map((x, i) => i === idx ? { ...x, size: e.target.value } : x) }))} className={inputCls} />
+                <input placeholder="Color" value={v.color} onChange={(e) => setForm((f) => ({ ...f, variants: f.variants.map((x, i) => i === idx ? { ...x, color: e.target.value } : x) }))} className={inputCls} />
+                <input type="number" placeholder="Price" value={v.price} onChange={(e) => setForm((f) => ({ ...f, variants: f.variants.map((x, i) => i === idx ? { ...x, price: e.target.value } : x) }))} className={inputCls} />
+                <input type="number" placeholder="Stock" value={v.stockQty} onChange={(e) => setForm((f) => ({ ...f, variants: f.variants.map((x, i) => i === idx ? { ...x, stockQty: e.target.value } : x) }))} className={inputCls} />
+                <button type="button" onClick={() => setForm((f) => ({ ...f, variants: f.variants.filter((_, i) => i !== idx) }))} className="text-xs font-semibold text-rose-600 hover:underline">Remove</button>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap gap-4 text-xs font-semibold">
+            <label className="flex items-center gap-1.5"><input type="checkbox" checked={form.isFeatured} onChange={(e) => setForm({ ...form, isFeatured: e.target.checked })} /> Featured Product</label>
+            <label className="flex items-center gap-1.5"><input type="checkbox" checked={form.isBestSeller} onChange={(e) => setForm({ ...form, isBestSeller: e.target.checked })} /> Best Seller</label>
+            <label className="flex items-center gap-1.5"><input type="checkbox" checked={form.isNewArrival} onChange={(e) => setForm({ ...form, isNewArrival: e.target.checked })} /> New Arrival</label>
+            <label className="flex items-center gap-1.5"><input type="checkbox" checked={form.isFlashSale} onChange={(e) => setForm({ ...form, isFlashSale: e.target.checked })} /> Flash Sale</label>
+          </div>
 
           <div className="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
             <button type="button" onClick={() => setModalOpen(false)} className={btnSecondaryCls}>Cancel</button>

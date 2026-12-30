@@ -56,6 +56,7 @@ function OrdersInner() {
   const { toast, can } = useAdmin();
 
   const [tab, setTab] = useState("ALL");
+  const [payFilter, setPayFilter] = useState("ALL");
   const [q, setQ] = useState(params.get("q") || "");
   const [page, setPage] = useState(1);
   const [items, setItems] = useState<OrderRow[]>([]);
@@ -68,7 +69,7 @@ function OrdersInner() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const qs = new URLSearchParams({ page: String(page), limit: "12", status: tab });
+      const qs = new URLSearchParams({ page: String(page), limit: "12", status: tab, paymentStatus: payFilter });
       if (q.trim()) qs.set("q", q.trim());
       const res = await apiFetch<{ items: OrderRow[]; counts: Record<string, number>; pagination: { page: number; pages: number; total: number } }>(`/api/orders?${qs.toString()}`);
       setItems(res.items);
@@ -77,7 +78,7 @@ function OrdersInner() {
     } finally {
       setLoading(false);
     }
-  }, [page, tab, q]);
+  }, [page, tab, payFilter, q]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -132,12 +133,19 @@ function OrdersInner() {
         })}
       </div>
 
-      {/* Search */}
-      <Card className="p-3.5 no-print">
-        <div className="relative max-w-md">
+      {/* Search & Payment Filter */}
+      <Card className="p-3.5 flex flex-wrap gap-2.5 no-print">
+        <div className="relative flex-1 min-w-[220px] max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
           <input value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder="Search order #, customer, email, tracking #..." className={`${inputCls} pl-9`} />
         </div>
+        <select value={payFilter} onChange={(e) => { setPayFilter(e.target.value); setPage(1); }} className={`${inputCls} w-auto`}>
+          <option value="ALL">All Payment Status</option>
+          <option value="PAID">Paid</option>
+          <option value="PENDING">Pending</option>
+          <option value="FAILED">Failed</option>
+          <option value="REFUNDED">Refunded</option>
+        </select>
       </Card>
 
       {/* Table */}

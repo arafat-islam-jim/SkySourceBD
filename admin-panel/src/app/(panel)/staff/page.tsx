@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useCallback } from "react";
-import { Plus, Trash2, Shield } from "lucide-react";
+import { Plus, Trash2, Shield, Pencil } from "lucide-react";
 import { Card, LoadingTable, Modal, PageHeader, StatusBadge, btnPrimaryCls, btnSecondaryCls, inputCls } from "@/components/ui";
 import { useAdmin } from "@/components/AdminProviders";
 import { apiFetch, formatDateTime } from "@/lib/format";
@@ -51,6 +51,9 @@ export default function StaffPage() {
   const [logs, setLogs] = useState<LogItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
+  const [editingStaffId, setEditingStaffId] = useState<string | null>(null);
+  const [roleModal, setRoleModal] = useState(false);
+  const [newRole, setNewRole] = useState({ name: "", description: "" });
   const [permRole, setPermRole] = useState<RoleItem | null>(null);
   const [checkedPerms, setCheckedPerms] = useState<string[]>([]);
   const [form, setForm] = useState({ name: "", email: "", phone: "", department: "Operations", roleId: "", status: "ACTIVE" });
@@ -73,10 +76,27 @@ export default function StaffPage() {
 
   const handleSaveStaff = async (e: React.FormEvent) => {
     e.preventDefault();
-    await apiFetch("/api/staff", { method: "POST", body: JSON.stringify({ kind: "STAFF", ...form }) });
-    toast("Staff member added");
+    await apiFetch("/api/staff", {
+      method: "POST",
+      body: JSON.stringify({ kind: "STAFF", ...(editingStaffId ? { id: editingStaffId } : {}), ...form }),
+    });
+    toast(editingStaffId ? "Staff updated" : "Staff member added");
     setOpen(false);
+    setEditingStaffId(null);
     load();
+  };
+
+  const handleCreateRole = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await apiFetch("/api/staff", { method: "POST", body: JSON.stringify({ kind: "CREATE_ROLE", ...newRole }) });
+      toast("Custom role created");
+      setRoleModal(false);
+      setNewRole({ name: "", description: "" });
+      load();
+    } catch (err) {
+      toast(err instanceof Error ? err.message : "Failed", "error");
+    }
   };
 
   const openPermEditor = (r: RoleItem) => {
@@ -105,9 +125,14 @@ export default function StaffPage() {
         title="Admin & Staff Management (RBAC)"
         subtitle="Manage staff accounts, roles, backend permission matrices, and audit logs"
         actions={can("staff", "write") && (
-          <button type="button" onClick={() => setOpen(true)} className={btnPrimaryCls}>
-            <Plus className="h-4 w-4" /> Add Staff
-          </button>
+          <>
+            <button type="button" onClick={() => setRoleModal(true)} className={btnSecondaryCls}>
+              <Shield className="h-4 w-4" /> Add Role
+            </button>
+            <button type="button" onClick={() => { setEditingStaffId(null); setForm({ name: "", email: "", phone: "", department: "Operations", roleId: roles[0]?.id ?? "", status: "ACTIVE" }); setOpen(true); }} className={btnPrimaryCls}>
+              <Plus className="h-4 w-4" /> Add Staff
+            </button>
+          </>
         )}
       />
 
@@ -148,7 +173,10 @@ export default function StaffPage() {
                     <td className="px-4 py-3">{s.department || "—"}</td>
                     <td className="px-4 py-3 font-semibold text-brand-700 dark:text-brand-300">{s.role.name}</td>
                     <td className="px-4 py-3"><StatusBadge status={s.status} /></td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-4 py-3 text-right space-x-1">
+                      {can("staff", "write") && (
+                        <button type="button" onClick={() => { setEditingStaffId(s.id); setForm({ name: s.name, email: s.email, phone: s.phone ?? "", department: s.department ?? "", roleId: s.roleId, status: s.status }); setOpen(true); }} className="p-1.5 text-brand-600"><Pencil className="h-4 w-4" /></button>
+                      )}
                       {can("staff", "delete") && (
                         <button type="button" onClick={async () => { await apiFetch(`/api/staff?id=${s.id}`, { method: "DELETE" }); toast("Staff removed"); load(); }} className="p-1.5 text-rose-600"><Trash2 className="h-4 w-4" /></button>
                       )}
@@ -184,7 +212,7 @@ export default function StaffPage() {
         </div>
       </Card>
 
-      <Modal open={open} onClose={() => setOpen(false)} title="Add Staff Member" size="md">
+      <Modal open={open} onClose={() => setOpen(false)} title={editingStaffId ? "Edit Staff Member" : "Add Staff Member"} size="md">
         <form onSubmit={handleSaveStaff} className="space-y-3 text-xs">
           <input required placeholder="Full Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={inputCls} />
           <input required type="email" placeholder="Email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className={inputCls} />
@@ -193,9 +221,24 @@ export default function StaffPage() {
           <select value={form.roleId} onChange={(e) => setForm({ ...form, roleId: e.target.value })} className={inputCls}>
             {roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
           </select>
+          <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className={inputCls}>
+            <option value="ACTIVE">Active</option>
+            <option value="INACTIVE">Inactive</option>
+          </select>
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={() => setOpen(false)} className={btnSecondaryCls}>Cancel</button>
-            <button type="submit" className={btnPrimaryCls}>Add Staff</button>
+            <button type="submit" className={btnPrimaryCls}>{editingStaffId ? "Save Changes" : "Add Staff"}</button>
+          </div>
+        </form>
+      </Modal>
+
+      <Modal open={roleModal} onClose={() => setRoleModal(false)} title="Create Custom Role" size="sm">
+        <form onSubmit={handleCreateRole} className="space-y-3 text-xs">
+          <input required placeholder="Role Name (e.g. Warehouse Supervisor)" value={newRole.name} onChange={(e) => setNewRole({ ...newRole, name: e.target.value })} className={inputCls} />
+          <textarea rows={2} placeholder="Role description" value={newRole.description} onChange={(e) => setNewRole({ ...newRole, description: e.target.value })} className={inputCls} />
+          <div className="flex justify-end gap-2">
+            <button type="button" onClick={() => setRoleModal(false)} className={btnSecondaryCls}>Cancel</button>
+            <button type="submit" className={btnPrimaryCls}>Create Role</button>
           </div>
         </form>
       </Modal>

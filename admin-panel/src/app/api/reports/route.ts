@@ -9,6 +9,68 @@ export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const report = searchParams.get("type") || "sales";
 
+  if (report === "daily" || report === "weekly" || report === "monthly" || report === "yearly") {
+    const orders = await prisma.order.findMany({
+      where: { status: { not: "CANCELLED" } },
+      select: { totalAmount: true, discountAmount: true, shippingCharge: true, createdAt: true },
+      orderBy: { createdAt: "desc" },
+    });
+
+    const buckets = new Map<string, { orders: number; gross: number; discount: number; shipping: number }>();
+    for (const o of orders) {
+      const d = o.createdAt;
+      let key = d.toISOString().slice(0, 10);
+      if (report === "monthly") {
+        key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+      } else if (report === "yearly") {
+        key = String(d.getFullYear());
+      } else if (report === "weekly") {
+        const start = new Date(d);
+        start.setDate(d.getDate() - d.getDay());
+        key = `Week of ${start.toISOString().slice(0, 10)}`;
+      }
+      const cur = buckets.get(key) ?? { orders: 0, gross: 0, discount: 0, shipping: 0 };
+      cur.orders += 1;
+      cur.gross += o.totalAmount;
+      cur.discount += o.discountAmount;
+      cur.shipping += o.shippingCharge;
+      buckets.set(key, cur);
+    }
+
+    const label = report.charAt(0).toUpperCase() + report.slice(1);
+    return NextResponse.json({
+      title: `${label} Sales & Revenue Report`,
+      headers: ["Period", "Orders", "Gross Revenue (BDT)", "Discounts (BDT)", "Shipping (BDT)"],
+      rows: Array.from(buckets.entries()).map(([k, v]) => [
+        k,
+        v.orders,
+        Math.round(v.gross),
+        Math.round(v.discount),
+        Math.round(v.shipping),
+      ]),
+    });
+  }
+
+  if (report === "best-sellers") {
+    const items = await prisma.orderItem.groupBy({
+      by: ["sku", "productName"],
+      _sum: { quantity: true, lineTotal: true },
+      orderBy: { _sum: { quantity: "desc" } },
+      take: 50,
+    });
+    return NextResponse.json({
+      title: "Best Selling Products Report",
+      headers: ["Rank", "SKU", "Product Name", "Units Sold", "Total Revenue (BDT)"],
+      rows: items.map((it, idx) => [
+        idx + 1,
+        it.sku,
+        it.productName,
+        it._sum.quantity ?? 0,
+        Math.round(it._sum.lineTotal ?? 0),
+      ]),
+    });
+  }
+
   if (report === "products") {
     const products = await prisma.product.findMany({
       include: { category: { select: { name: true } }, brand: { select: { name: true } } },
@@ -64,7 +126,6 @@ export async function GET(req: Request) {
     });
   }
 
-  // Default: sales & orders summary
   const orders = await prisma.order.findMany({
     include: { customer: { select: { name: true } } },
     orderBy: { createdAt: "desc" },

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useCallback } from "react";
-import { Plus, Pencil, Trash2 } from "lucide-react";
+import { Plus, Pencil, Trash2, Truck } from "lucide-react";
 import { Card, ConfirmDialog, LoadingTable, Modal, PageHeader, StatusBadge, btnPrimaryCls, btnSecondaryCls, inputCls } from "@/components/ui";
 import { useAdmin } from "@/components/AdminProviders";
 import { apiFetch, formatCurrency } from "@/lib/format";
@@ -24,6 +24,7 @@ interface ShipmentRow {
   status: string;
   deliveryPartner: string | null;
   trackingNumber: string | null;
+  estimatedDelivery: string | null;
   customer: { name: string };
 }
 
@@ -36,6 +37,9 @@ export default function ShippingPage() {
   const [editing, setEditing] = useState<ZoneItem | null>(null);
   const [delTarget, setDelTarget] = useState<ZoneItem | null>(null);
   const [form, setForm] = useState({ name: "", region: "", insideCityCharge: "70", outsideCityCharge: "130", freeShippingMin: "5000", partnerName: "Pathao Courier", estimatedDays: "2-4 Business Days", status: "ACTIVE" });
+
+  const [shipEdit, setShipEdit] = useState<ShipmentRow | null>(null);
+  const [shipForm, setShipForm] = useState({ status: "SHIPPED", deliveryPartner: "", trackingNumber: "", estimatedDelivery: "" });
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -64,11 +68,28 @@ export default function ShippingPage() {
     load();
   };
 
+  const handleSaveShipment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!shipEdit) return;
+    await apiFetch(`/api/orders/${shipEdit.id}`, {
+      method: "PATCH",
+      body: JSON.stringify({
+        status: shipForm.status,
+        deliveryPartner: shipForm.deliveryPartner || null,
+        trackingNumber: shipForm.trackingNumber || null,
+        estimatedDelivery: shipForm.estimatedDelivery || null,
+      }),
+    });
+    toast(`Updated tracking for ${shipEdit.orderNumber}`);
+    setShipEdit(null);
+    load();
+  };
+
   return (
     <div className="space-y-5">
       <PageHeader
         title="Shipping & Delivery Management"
-        subtitle="Configure delivery charges, free shipping rules, courier partners, and tracking"
+        subtitle="Configure delivery charges, free shipping rules, courier partners, and live tracking"
         actions={can("shipping", "write") && (
           <button type="button" onClick={() => { setEditing(null); setForm({ name: "", region: "", insideCityCharge: "70", outsideCityCharge: "130", freeShippingMin: "5000", partnerName: "", estimatedDays: "2-4 Business Days", status: "ACTIVE" }); setOpen(true); }} className={btnPrimaryCls}>
             <Plus className="h-4 w-4" /> Add Zone
@@ -117,7 +138,7 @@ export default function ShippingPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50 text-[10px] uppercase text-slate-500 dark:bg-slate-800/60">
-              <tr><th className="px-4 py-2.5">Order #</th><th className="px-4 py-2.5">Customer</th><th className="px-4 py-2.5">Partner</th><th className="px-4 py-2.5">Tracking #</th><th className="px-4 py-2.5">Status</th></tr>
+              <tr><th className="px-4 py-2.5">Order #</th><th className="px-4 py-2.5">Customer</th><th className="px-4 py-2.5">Partner</th><th className="px-4 py-2.5">Tracking #</th><th className="px-4 py-2.5">ETA</th><th className="px-4 py-2.5">Status</th><th className="px-4 py-2.5 text-right">Update</th></tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {shipments.map((s) => (
@@ -126,7 +147,27 @@ export default function ShippingPage() {
                   <td className="px-4 py-2.5">{s.customer.name}</td>
                   <td className="px-4 py-2.5">{s.deliveryPartner || "Unassigned"}</td>
                   <td className="px-4 py-2.5 font-mono text-[11px]">{s.trackingNumber || "—"}</td>
+                  <td className="px-4 py-2.5 text-slate-500">{s.estimatedDelivery ? s.estimatedDelivery.slice(0, 10) : "—"}</td>
                   <td className="px-4 py-2.5"><StatusBadge status={s.status} /></td>
+                  <td className="px-4 py-2.5 text-right">
+                    {can("shipping", "write") && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShipEdit(s);
+                          setShipForm({
+                            status: s.status,
+                            deliveryPartner: s.deliveryPartner ?? "",
+                            trackingNumber: s.trackingNumber ?? "",
+                            estimatedDelivery: s.estimatedDelivery ? s.estimatedDelivery.slice(0, 10) : "",
+                          });
+                        }}
+                        className={btnSecondaryCls}
+                      >
+                        <Truck className="h-3.5 w-3.5" /> Track
+                      </button>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -153,6 +194,26 @@ export default function ShippingPage() {
           </div>
         </form>
       </Modal>
+
+      <Modal open={Boolean(shipEdit)} onClose={() => setShipEdit(null)} title={`Update Shipment — ${shipEdit?.orderNumber ?? ""}`} size="sm">
+        <form onSubmit={handleSaveShipment} className="space-y-3 text-xs">
+          <select value={shipForm.status} onChange={(e) => setShipForm({ ...shipForm, status: e.target.value })} className={inputCls}>
+            <option value="CONFIRMED">Confirmed</option>
+            <option value="PROCESSING">Processing</option>
+            <option value="SHIPPED">Shipped</option>
+            <option value="OUT_FOR_DELIVERY">Out for Delivery</option>
+            <option value="DELIVERED">Delivered</option>
+          </select>
+          <input placeholder="Courier Partner (e.g. Pathao)" value={shipForm.deliveryPartner} onChange={(e) => setShipForm({ ...shipForm, deliveryPartner: e.target.value })} className={inputCls} />
+          <input placeholder="Tracking Number" value={shipForm.trackingNumber} onChange={(e) => setShipForm({ ...shipForm, trackingNumber: e.target.value })} className={inputCls} />
+          <input type="date" value={shipForm.estimatedDelivery} onChange={(e) => setShipForm({ ...shipForm, estimatedDelivery: e.target.value })} className={inputCls} />
+          <div className="flex justify-end gap-2">
+            <button type="button" onClick={() => setShipEdit(null)} className={btnSecondaryCls}>Cancel</button>
+            <button type="submit" className={btnPrimaryCls}>Save Tracking</button>
+          </div>
+        </form>
+      </Modal>
+
       <ConfirmDialog open={Boolean(delTarget)} title="Delete Zone?" description={`Delete "${delTarget?.name}"?`} onCancel={() => setDelTarget(null)} onConfirm={async () => { if (!delTarget) return; await apiFetch(`/api/shipping/${delTarget.id}`, { method: "DELETE" }); toast("Deleted"); setDelTarget(null); load(); }} />
     </div>
   );

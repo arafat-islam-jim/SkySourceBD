@@ -6,7 +6,12 @@ import { Card, LoadingTable, PageHeader, btnPrimaryCls, btnSecondaryCls } from "
 import { apiFetch, downloadCsv, downloadExcel } from "@/lib/format";
 
 const REPORT_TYPES = [
-  { key: "sales", label: "Sales & Orders" },
+  { key: "sales", label: "All Orders" },
+  { key: "daily", label: "Daily Sales" },
+  { key: "weekly", label: "Weekly Sales" },
+  { key: "monthly", label: "Monthly Sales" },
+  { key: "yearly", label: "Yearly Sales" },
+  { key: "best-sellers", label: "Best Selling" },
   { key: "products", label: "Products" },
   { key: "customers", label: "Customers" },
   { key: "inventory", label: "Inventory" },

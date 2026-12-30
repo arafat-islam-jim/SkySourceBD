@@ -54,6 +54,31 @@ export async function POST(req: Request) {
   if (guard.error) return guard.error;
 
   const body = await req.json();
+  if (body.kind === "CREATE_ROLE") {
+    const roleName = String(body.name || "").trim();
+    const desc = String(body.description || "").trim();
+    if (roleName.length < 2) {
+      return NextResponse.json({ error: "Role name required" }, { status: 400 });
+    }
+    const slug = roleName.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    try {
+      const role = await prisma.role.create({
+        data: { name: roleName, slug, description: desc || null, isSystem: false },
+      });
+      await logActivity({
+        adminId: guard.auth.admin.id,
+        action: "CREATE_ROLE",
+        module: "staff",
+        entityId: role.id,
+        details: `Created custom role ${role.name}`,
+        ipAddress: getClientIp(req),
+      });
+      return NextResponse.json(role, { status: 201 });
+    } catch {
+      return NextResponse.json({ error: "Role already exists." }, { status: 400 });
+    }
+  }
+
   if (body.kind === "ROLE_PERMISSIONS") {
     const parsed = rolePermSchema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ error: "Invalid permissions payload" }, { status: 400 });

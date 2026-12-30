@@ -1,6 +1,53 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { requirePermission } from "@/lib/auth";
+import { getClientIp, requirePermission } from "@/lib/auth";
+import { createNotification, logActivity } from "@/lib/audit";
+
+const createCustomerSchema = z.object({
+  name: z.string().min(2),
+  email: z.string().email(),
+  phone: z.string().min(6),
+  notes: z.string().optional().nullable(),
+});
+
+export async function POST(req: Request) {
+  const guard = await requirePermission(req, "customers", "write");
+  if (guard.error) return guard.error;
+
+  const parsed = createCustomerSchema.safeParse(await req.json());
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Valid name, email, and phone are required." }, { status: 400 });
+  }
+
+  try {
+    const cust = await prisma.customer.create({
+      data: {
+        name: parsed.data.name,
+        email: parsed.data.email.toLowerCase().trim(),
+        phone: parsed.data.phone,
+        notes: parsed.data.notes || null,
+      },
+    });
+    await createNotification({
+      type: "CUSTOMER",
+      title: "New Customer Added",
+      message: `${cust.name} (${cust.email}) added by admin.`,
+      link: "/customers",
+    });
+    await logActivity({
+      adminId: guard.auth.admin.id,
+      action: "CREATE",
+      module: "customers",
+      entityId: cust.id,
+      details: `Added customer ${cust.name}`,
+      ipAddress: getClientIp(req),
+    });
+    return NextResponse.json(cust, { status: 201 });
+  } catch {
+    return NextResponse.json({ error: "Customer email already exists." }, { status: 400 });
+  }
+}
 
 export async function GET(req: Request) {
   const guard = await requirePermission(req, "customers", "read");

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useCallback } from "react";
 import { Check, X } from "lucide-react";
-import { Card, LoadingTable, PageHeader, StatusBadge } from "@/components/ui";
+import { Card, LoadingTable, Modal, PageHeader, StatusBadge, btnPrimaryCls, btnSecondaryCls, inputCls } from "@/components/ui";
 import { useAdmin } from "@/components/AdminProviders";
 import { apiFetch, formatCurrency, formatDate } from "@/lib/format";
 
@@ -31,6 +31,10 @@ export default function ReturnsPage() {
   const [returns, setReturns] = useState<ReturnRow[]>([]);
   const [refunds, setRefunds] = useState<RefundRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [modalRet, setModalRet] = useState<ReturnRow | null>(null);
+  const [modalAction, setModalAction] = useState<"APPROVE" | "REJECT">("APPROVE");
+  const [amount, setAmount] = useState("");
+  const [resolution, setResolution] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -45,15 +49,33 @@ export default function ReturnsPage() {
 
   useEffect(() => { load(); }, [load]);
 
-  const act = async (type: "RETURN_ACTION" | "REFUND_ACTION", id: string, action: "APPROVE" | "REJECT" | "PROCESS_REFUND", amount?: number) => {
-    await apiFetch("/api/returns", { method: "PATCH", body: JSON.stringify({ type, id, action, amount }) });
-    toast(`Action ${action} completed`);
+  const submitReturnAction = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!modalRet) return;
+    await apiFetch("/api/returns", {
+      method: "PATCH",
+      body: JSON.stringify({
+        type: "RETURN_ACTION",
+        id: modalRet.id,
+        action: modalAction,
+        resolution,
+        amount: modalAction === "APPROVE" ? Number(amount) || modalRet.order.totalAmount : undefined,
+      }),
+    });
+    toast(`Return ${modalAction.toLowerCase()}d`);
+    setModalRet(null);
+    load();
+  };
+
+  const processRefund = async (id: string) => {
+    await apiFetch("/api/returns", { method: "PATCH", body: JSON.stringify({ type: "REFUND_ACTION", id, action: "PROCESS_REFUND" }) });
+    toast("Refund marked processed");
     load();
   };
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Return & Refund Management" subtitle="Review customer return claims and process refunds" />
+      <PageHeader title="Return & Refund Management" subtitle="Review customer return claims with custom refund amounts and notes" />
 
       <Card className="overflow-hidden">
         <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800"><h2 className="text-sm font-bold">Return Requests</h2></div>
@@ -73,8 +95,8 @@ export default function ReturnsPage() {
                     <td className="px-4 py-3 text-right space-x-1">
                       {can("returns", "write") && r.status === "REQUESTED" && (
                         <>
-                          <button type="button" onClick={() => act("RETURN_ACTION", r.id, "APPROVE", r.order.totalAmount)} className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-[11px] font-semibold text-white"><Check className="h-3.5 w-3.5" /> Approve</button>
-                          <button type="button" onClick={() => act("RETURN_ACTION", r.id, "REJECT")} className="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-2.5 py-1.5 text-[11px] font-semibold text-white"><X className="h-3.5 w-3.5" /> Reject</button>
+                          <button type="button" onClick={() => { setModalRet(r); setModalAction("APPROVE"); setAmount(String(r.order.totalAmount)); setResolution("Approved for refund"); }} className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-[11px] font-semibold text-white"><Check className="h-3.5 w-3.5" /> Approve</button>
+                          <button type="button" onClick={() => { setModalRet(r); setModalAction("REJECT"); setResolution("Outside return policy"); }} className="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-2.5 py-1.5 text-[11px] font-semibold text-white"><X className="h-3.5 w-3.5" /> Reject</button>
                         </>
                       )}
                     </td>
@@ -103,7 +125,7 @@ export default function ReturnsPage() {
                   <td className="px-4 py-3"><StatusBadge status={f.status} /></td>
                   <td className="px-4 py-3 text-right">
                     {can("returns", "write") && f.status === "PENDING" && (
-                      <button type="button" onClick={() => act("REFUND_ACTION", f.id, "PROCESS_REFUND")} className="rounded-lg bg-brand-600 px-3 py-1.5 text-[11px] font-semibold text-white">Mark Processed</button>
+                      <button type="button" onClick={() => processRefund(f.id)} className="rounded-lg bg-brand-600 px-3 py-1.5 text-[11px] font-semibold text-white">Mark Processed</button>
                     )}
                   </td>
                 </tr>
@@ -112,6 +134,25 @@ export default function ReturnsPage() {
           </table>
         </div>
       </Card>
+
+      <Modal open={Boolean(modalRet)} onClose={() => setModalRet(null)} title={`${modalAction === "APPROVE" ? "Approve" : "Reject"} Return — ${modalRet?.order.orderNumber ?? ""}`} size="sm">
+        <form onSubmit={submitReturnAction} className="space-y-3 text-xs">
+          {modalAction === "APPROVE" && (
+            <div>
+              <label className="mb-1 block font-semibold">Refund Amount (৳)</label>
+              <input type="number" required value={amount} onChange={(e) => setAmount(e.target.value)} className={inputCls} />
+            </div>
+          )}
+          <div>
+            <label className="mb-1 block font-semibold">Resolution / Note</label>
+            <textarea rows={3} required value={resolution} onChange={(e) => setResolution(e.target.value)} className={inputCls} />
+          </div>
+          <div className="flex justify-end gap-2">
+            <button type="button" onClick={() => setModalRet(null)} className={btnSecondaryCls}>Cancel</button>
+            <button type="submit" className={modalAction === "APPROVE" ? btnPrimaryCls : "rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white"}>Confirm</button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }

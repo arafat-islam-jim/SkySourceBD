@@ -159,5 +159,58 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true });
   }
 
+  if (body.kind === "RESTORE_BACKUP") {
+    const guard = await requirePermission(req, "settings", "write");
+    if (guard.error) return guard.error;
+    const backup = body.backup;
+    if (!backup || typeof backup !== "object") {
+      return NextResponse.json({ error: "Invalid backup JSON file." }, { status: 400 });
+    }
+    let restoredSettings = 0;
+    if (Array.isArray(backup.settings)) {
+      for (const s of backup.settings) {
+        if (s?.key && typeof s.value === "string") {
+          await prisma.setting.upsert({
+            where: { key: s.key },
+            update: { value: s.value, group: s.group || "general" },
+            create: { key: s.key, value: s.value, group: s.group || "general" },
+          });
+          restoredSettings++;
+        }
+      }
+    }
+    let restoredCoupons = 0;
+    if (Array.isArray(backup.coupons)) {
+      for (const c of backup.coupons) {
+        if (!c?.code) continue;
+        await prisma.coupon.upsert({
+          where: { code: c.code },
+          update: {
+            description: c.description ?? null,
+            discountValue: Number(c.discountValue) || 10,
+            status: c.status || "ACTIVE",
+          },
+          create: {
+            code: c.code,
+            description: c.description ?? null,
+            discountType: c.discountType === "FIXED" ? "FIXED" : "PERCENTAGE",
+            discountValue: Number(c.discountValue) || 10,
+            minOrderAmount: Number(c.minOrderAmount) || 0,
+            status: c.status || "ACTIVE",
+          },
+        });
+        restoredCoupons++;
+      }
+    }
+    await logActivity({
+      adminId: auth.admin.id,
+      action: "RESTORE_BACKUP",
+      module: "settings",
+      details: `Restored ${restoredSettings} settings and ${restoredCoupons} coupons from JSON backup`,
+      ipAddress: getClientIp(req),
+    });
+    return NextResponse.json({ ok: true, restoredSettings, restoredCoupons });
+  }
+
   return NextResponse.json({ error: "Unknown action" }, { status: 400 });
 }

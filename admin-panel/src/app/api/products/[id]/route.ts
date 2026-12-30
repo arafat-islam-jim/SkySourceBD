@@ -23,6 +23,17 @@ const updateSchema = z.object({
   isFlashSale: z.boolean().optional(),
   status: z.enum(["ACTIVE", "DRAFT", "OUT_OF_STOCK", "ARCHIVED"]).optional(),
   images: z.array(z.string()).optional(),
+  variants: z
+    .array(
+      z.object({
+        sku: z.string().min(1),
+        size: z.string().optional().nullable(),
+        color: z.string().optional().nullable(),
+        price: z.coerce.number().nonnegative(),
+        stockQty: z.coerce.number().int().nonnegative(),
+      })
+    )
+    .optional(),
 });
 
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -59,7 +70,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     return NextResponse.json({ error: "Invalid product data", issues: parsed.error.flatten() }, { status: 400 });
   }
 
-  const { images, ...data } = parsed.data;
+  const { images, variants, ...data } = parsed.data;
   const updated = await prisma.product.update({
     where: { id },
     data: {
@@ -74,6 +85,20 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
                 alt: data.name ?? existing.name,
                 isPrimary: idx === 0,
                 sortOrder: idx,
+              })),
+            },
+          }
+        : {}),
+      ...(variants
+        ? {
+            variants: {
+              deleteMany: {},
+              create: variants.map((v) => ({
+                sku: v.sku.toUpperCase(),
+                size: v.size || null,
+                color: v.color || null,
+                price: v.price,
+                stockQty: v.stockQty,
               })),
             },
           }

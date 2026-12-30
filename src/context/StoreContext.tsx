@@ -15,7 +15,7 @@ import type {
   UserProfile,
 } from "@/lib/types";
 import { useCatalog } from "@/context/CatalogContext";
-import { calculateItemPricing } from "@/lib/pricing";
+import { BRAND } from "@/lib/brand";
 
 const ADMIN_API_BASE =
   process.env.NEXT_PUBLIC_ADMIN_API_URL || "http://localhost:3001";
@@ -105,10 +105,10 @@ const SAMPLE_ORDER: OrderRecord = {
       color: "Ocean Blue",
       unitPrice: 1140,
       weightKg: 0.7,
-      quantity: 5,
+      quantity: 1,
       shippingMethod: "air",
-      productTotal: 5700,
-      shippingCharge: 2730,
+      productTotal: 1140,
+      shippingCharge: 0,
     },
     {
       productId: "watch-01",
@@ -117,17 +117,17 @@ const SAMPLE_ORDER: OrderRecord = {
       color: "Espresso Brown",
       unitPrice: 1450,
       weightKg: 0.25,
-      quantity: 4,
+      quantity: 1,
       shippingMethod: "air",
-      productTotal: 5800,
-      shippingCharge: 780,
+      productTotal: 1450,
+      shippingCharge: 0,
     },
   ],
-  productTotal: 11500,
-  shippingCharge: 3510,
-  grandTotal: 15010,
-  advancePayment: 10507,
-  dueOnDelivery: 4503,
+  productTotal: 2590,
+  shippingCharge: 70,
+  grandTotal: 2660,
+  advancePayment: 0,
+  dueOnDelivery: 2660,
 };
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
@@ -317,26 +317,20 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const getCartTotals = useCallback(() => {
     let productTotal = 0;
-    let shippingCharge = 0;
     let totalWeight = 0;
 
     for (const item of cart) {
       const product = getProductById(item.productId);
       if (!product) continue;
-      const calc = calculateItemPricing(
-        product.price,
-        product.weightKg,
-        item.quantity,
-        item.shippingMethod
-      );
-      productTotal += calc.productPrice;
-      shippingCharge += calc.shippingCharge;
-      totalWeight += calc.totalWeight;
+      const safeQty = Math.max(1, item.quantity);
+      productTotal += Math.round(product.price * safeQty);
+      totalWeight += product.weightKg * safeQty;
     }
 
+    const shippingCharge = productTotal > 0 ? BRAND.delivery.insideDhaka : 0;
     const grandTotal = productTotal + shippingCharge;
-    const advancePayment = Math.round(grandTotal * 0.7);
-    const dueOnDelivery = grandTotal - advancePayment;
+    const advancePayment = 0;
+    const dueOnDelivery = grandTotal;
 
     return {
       productTotal,
@@ -362,20 +356,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       if (sourceItems.length === 0) return null;
 
       let productTotal = 0;
-      let shippingCharge = 0;
 
       const items: OrderRecord["items"] = [];
       for (const ci of sourceItems) {
         const product = getProductById(ci.productId);
         if (!product) continue;
-        const calc = calculateItemPricing(
-          product.price,
-          product.weightKg,
-          ci.quantity,
-          ci.shippingMethod
-        );
-        productTotal += calc.productPrice;
-        shippingCharge += calc.shippingCharge;
+        const safeQty = Math.max(1, ci.quantity);
+        const lineTotal = Math.round(product.price * safeQty);
+        productTotal += lineTotal;
         items.push({
           productId: product.id,
           title: product.title,
@@ -383,18 +371,19 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           color: ci.color,
           unitPrice: product.price,
           weightKg: product.weightKg,
-          quantity: ci.quantity,
+          quantity: safeQty,
           shippingMethod: ci.shippingMethod,
-          productTotal: calc.productPrice,
-          shippingCharge: calc.shippingCharge,
+          productTotal: lineTotal,
+          shippingCharge: 0,
         });
       }
 
       if (items.length === 0) return null;
 
+      const shippingCharge = BRAND.delivery.insideDhaka;
       const grandTotal = productTotal + shippingCharge;
-      const advancePayment = Math.round(grandTotal * 0.7);
-      const dueOnDelivery = grandTotal - advancePayment;
+      const advancePayment = 0;
+      const dueOnDelivery = grandTotal;
       const randomNum = Math.floor(1000 + Math.random() * 9000);
 
       const newOrder: OrderRecord = {

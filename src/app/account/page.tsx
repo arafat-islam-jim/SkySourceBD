@@ -180,12 +180,11 @@ function AccountInner() {
                             {item.title}
                           </p>
                           <p className="text-[11px] text-muted">
-                            {item.color} · Qty {item.quantity} ·{" "}
-                            {item.shippingMethod === "air" ? "Air" : "Sea"}
+                            {item.color} · Qty {item.quantity}
                           </p>
                         </div>
                         <span className="text-xs sm:text-sm font-bold text-teal-brand shrink-0">
-                          {formatBDT(item.productTotal + item.shippingCharge)}
+                          {formatBDT(item.productTotal)}
                         </span>
                       </div>
                     ))}
@@ -197,12 +196,6 @@ function AccountInner() {
                         Total:{" "}
                         <strong className="text-orange-brand">
                           {formatBDT(order.grandTotal)}
-                        </strong>
-                      </span>
-                      <span>
-                        Advance (70%):{" "}
-                        <strong className="text-orange-brand">
-                          {formatBDT(order.advancePayment)}
                         </strong>
                       </span>
                     </div>
@@ -262,7 +255,7 @@ function AccountInner() {
                               productId: p.id,
                               color: p.colors[0]?.name ?? "Default",
                               colorHex: p.colors[0]?.hex ?? "#0E6B7E",
-                              quantity: p.moq,
+                              quantity: 1,
                             })
                           }
                           className="flex-1 inline-flex items-center justify-center gap-1 rounded-full bg-teal-brand py-1.5 text-[11px] font-semibold text-white"

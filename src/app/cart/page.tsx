@@ -8,16 +8,14 @@ import {
   Minus,
   Plus,
   Trash2,
-  Plane,
-  Ship,
   ShoppingCart,
   ArrowRight,
   ShieldCheck,
+  Truck,
 } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 import { useCatalog } from "@/context/CatalogContext";
-import { calculateItemPricing, formatBDT } from "@/lib/pricing";
-import { BRAND } from "@/lib/brand";
+import { formatBDT } from "@/lib/pricing";
 
 export default function CartPage() {
   const router = useRouter();
@@ -26,7 +24,6 @@ export default function CartPage() {
     hydrated,
     cart,
     updateCartQuantity,
-    updateCartShipping,
     removeFromCart,
     getCartTotals,
   } = useStore();
@@ -59,8 +56,7 @@ export default function CartPage() {
               Shopping Cart
             </h1>
             <p className="text-xs text-muted">
-              {cart.length} {cart.length === 1 ? "line item" : "line items"} in your
-              wholesale order
+              {cart.length} {cart.length === 1 ? "item" : "items"} in your cart
             </p>
           </div>
         </div>
@@ -73,14 +69,13 @@ export default function CartPage() {
           </div>
           <h2 className="text-lg font-bold text-navy">Your cart is empty</h2>
           <p className="mt-1 max-w-sm text-sm text-muted">
-            Browse verified wholesale products from China and add items at MOQ to
-            start your bulk order.
+            Browse our products and add your favorite items to start shopping.
           </p>
           <Link
             href="/"
             className="mt-6 inline-flex items-center gap-2 rounded-full bg-teal-brand px-7 py-3 text-sm font-semibold text-white transition hover:bg-teal-dark"
           >
-            Browse Catalog
+            Browse Products
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
@@ -91,12 +86,7 @@ export default function CartPage() {
             {cart.map((item) => {
               const product = getProductById(item.productId);
               if (!product) return null;
-              const calc = calculateItemPricing(
-                product.price,
-                product.weightKg,
-                item.quantity,
-                item.shippingMethod
-              );
+              const itemSubtotal = product.price * item.quantity;
 
               return (
                 <div
@@ -115,7 +105,7 @@ export default function CartPage() {
                       />
                     </Link>
 
-                    <div className="min-w-0 flex-1 space-y-2">
+                    <div className="min-w-0 flex-1 space-y-2.5">
                       <div className="flex items-start justify-between gap-2">
                         <Link
                           href={`/product/${product.id}`}
@@ -141,106 +131,87 @@ export default function CartPage() {
                           />
                           {item.color}
                         </span>
-                        <span className="rounded-full bg-orange-light px-2.5 py-1 font-semibold text-orange-brand">
-                          MOQ : {product.moq}
-                        </span>
-                        <span className="rounded-full bg-orange-light px-2.5 py-1 font-semibold text-orange-brand">
-                          {product.weightKg} KG/pc
+                        <span className="rounded-full bg-teal-light px-2.5 py-1 font-semibold text-teal-brand">
+                          Min Order: 1
                         </span>
                       </div>
 
                       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                        {/* Quantity Stepper */}
+                        {/* Quantity Stepper (minimum 1 for all products) */}
                         <div className="inline-flex items-center rounded-full border border-line bg-surface p-0.5">
                           <button
                             type="button"
                             onClick={() =>
-                              updateCartQuantity(item.id, item.quantity - 1)
+                              updateCartQuantity(
+                                item.id,
+                                Math.max(1, item.quantity - 1)
+                              )
                             }
                             disabled={item.quantity <= 1}
                             aria-label="Decrease quantity"
-                            className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-teal-brand shadow-sm disabled:opacity-40"
+                            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white text-teal-brand shadow-sm transition hover:bg-teal-light disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             <Minus className="h-3.5 w-3.5" />
                           </button>
-                          <span className="w-10 text-center text-xs font-bold text-navy">
-                            {item.quantity}
-                          </span>
+                          <input
+                            type="number"
+                            min={1}
+                            value={item.quantity}
+                            aria-label="Quantity"
+                            onChange={(e) => {
+                              const parsed = parseInt(e.target.value, 10);
+                              updateCartQuantity(
+                                item.id,
+                                Number.isFinite(parsed) && parsed >= 1
+                                  ? parsed
+                                  : 1
+                              );
+                            }}
+                            className="w-12 bg-transparent text-center text-sm font-bold text-navy outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                          />
                           <button
                             type="button"
                             onClick={() =>
                               updateCartQuantity(item.id, item.quantity + 1)
                             }
                             aria-label="Increase quantity"
-                            className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-teal-brand shadow-sm"
+                            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white text-teal-brand shadow-sm transition hover:bg-teal-light"
                           >
                             <Plus className="h-3.5 w-3.5" />
                           </button>
                         </div>
 
-                        {/* Shipping method pill toggle */}
-                        <div className="inline-flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => updateCartShipping(item.id, "air")}
-                            className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold border transition ${
-                              item.shippingMethod === "air"
-                                ? "border-teal-brand bg-teal-brand text-white"
-                                : "border-line bg-white text-navy hover:border-teal-brand/50"
-                            }`}
-                          >
-                            <Plane className="h-3 w-3" />
-                            By Air
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => updateCartShipping(item.id, "sea")}
-                            className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold border transition ${
-                              item.shippingMethod === "sea"
-                                ? "border-teal-brand bg-teal-brand text-white"
-                                : "border-line bg-white text-navy hover:border-teal-brand/50"
-                            }`}
-                          >
-                            <Ship className="h-3 w-3" />
-                            By Sea
-                          </button>
-                        </div>
+                        <p className="text-sm font-bold text-teal-brand">
+                          {formatBDT(itemSubtotal)}
+                        </p>
                       </div>
                     </div>
                   </div>
 
                   {/* Per-item breakdown bar */}
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 rounded-xl bg-surface px-3.5 py-2.5 text-xs">
+                  <div className="grid grid-cols-3 gap-2 rounded-xl bg-surface px-3.5 py-2.5 text-xs">
                     <div>
                       <span className="block text-[10px] text-muted">
-                        Product Price
-                      </span>
-                      <span className="font-bold text-teal-brand">
-                        {formatBDT(calc.productPrice)}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="block text-[10px] text-muted">
-                        Shipping ({calc.totalWeight} KG)
+                        Unit Price
                       </span>
                       <span className="font-semibold text-navy">
-                        {formatBDT(calc.shippingCharge)}
+                        {formatBDT(product.price)}
                       </span>
                     </div>
                     <div>
+                      <span className="block text-[10px] text-muted">
+                        Quantity
+                      </span>
+                      <span className="font-semibold text-navy">
+                        {item.quantity} pcs
+                      </span>
+                    </div>
+                    <div className="text-right">
                       <span className="block text-[10px] text-muted">
                         Item Total
                       </span>
                       <span className="font-bold text-orange-brand">
-                        {formatBDT(calc.totalPrice)}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="block text-[10px] text-muted">
-                        Advance (70%)
-                      </span>
-                      <span className="font-bold text-orange-brand">
-                        {formatBDT(calc.advancePayment)}
+                        {formatBDT(itemSubtotal)}
                       </span>
                     </div>
                   </div>
@@ -258,13 +229,16 @@ export default function CartPage() {
 
               <div className="space-y-2.5 text-sm">
                 <div className="flex justify-between text-muted">
-                  <span>Product Price</span>
+                  <span>Subtotal</span>
                   <span className="font-semibold text-navy">
                     {formatBDT(totals.productTotal)}
                   </span>
                 </div>
                 <div className="flex justify-between text-muted">
-                  <span>Shipping Charge ({totals.totalWeight} KG)</span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Truck className="h-3.5 w-3.5 text-teal-brand" />
+                    Delivery Charge
+                  </span>
                   <span className="font-semibold text-navy">
                     {formatBDT(totals.shippingCharge)}
                   </span>
@@ -274,16 +248,6 @@ export default function CartPage() {
                   <span className="text-navy">Total</span>
                   <span className="text-orange-brand text-lg">
                     {formatBDT(totals.grandTotal)}
-                  </span>
-                </div>
-                <div className="flex justify-between rounded-xl bg-orange-light px-3.5 py-2.5 text-sm font-bold text-orange-brand">
-                  <span>Advance Payment ({BRAND.advancePaymentPercent}%)</span>
-                  <span>{formatBDT(totals.advancePayment)}</span>
-                </div>
-                <div className="flex justify-between text-xs text-muted px-1">
-                  <span>Payable on Delivery (30%)</span>
-                  <span className="font-semibold text-navy">
-                    {formatBDT(totals.dueOnDelivery)}
                   </span>
                 </div>
               </div>
@@ -298,8 +262,8 @@ export default function CartPage() {
 
               <p className="flex items-start gap-2 text-[11px] leading-relaxed text-muted">
                 <ShieldCheck className="h-4 w-4 shrink-0 text-teal-brand mt-0.5" />
-                Prices include China factory sourcing and customs handling to
-                Dhaka hub.
+                Fast doorstep delivery anywhere in Bangladesh with minimum 1
+                piece order on all products.
               </p>
             </div>
           </div>

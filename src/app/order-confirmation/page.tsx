@@ -92,13 +92,13 @@ function OrderConfirmationInner() {
               <span className="font-semibold text-navy">{order.paymentMethod}</span>
             </div>
             <div className="flex justify-between text-muted">
-              <span>Product Total</span>
+              <span>Subtotal</span>
               <span className="font-semibold text-navy">
                 {formatBDT(order.productTotal)}
               </span>
             </div>
             <div className="flex justify-between text-muted">
-              <span>Shipping Charge</span>
+              <span>Delivery Charge</span>
               <span className="font-semibold text-navy">
                 {formatBDT(order.shippingCharge)}
               </span>
@@ -106,16 +106,6 @@ function OrderConfirmationInner() {
             <div className="border-t border-line pt-1.5 flex justify-between font-bold text-orange-brand">
               <span>Total</span>
               <span>{formatBDT(order.grandTotal)}</span>
-            </div>
-            <div className="flex justify-between font-semibold text-orange-brand text-xs">
-              <span>Advance (70%)</span>
-              <span>{formatBDT(order.advancePayment)}</span>
-            </div>
-            <div className="flex justify-between text-xs text-muted">
-              <span>Due on Delivery</span>
-              <span className="font-semibold text-navy">
-                {formatBDT(order.dueOnDelivery)}
-              </span>
             </div>
           </div>
         </div>
@@ -140,15 +130,13 @@ function OrderConfirmationInner() {
                   {item.title}
                 </p>
                 <p className="text-xs text-muted">
-                  Color: {item.color} · Qty: {item.quantity} ·{" "}
-                  {item.shippingMethod === "air" ? "By Air" : "By Sea"}
+                  Color: {item.color} · Qty: {item.quantity}
                 </p>
               </div>
               <div className="text-right shrink-0">
                 <p className="text-sm font-bold text-teal-brand">
-                  {formatBDT(item.productTotal + item.shippingCharge)}
+                  {formatBDT(item.productTotal)}
                 </p>
-                <p className="text-[11px] text-muted">Incl. shipping</p>
               </div>
             </div>
           ))}

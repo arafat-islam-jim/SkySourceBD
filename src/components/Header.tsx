@@ -148,9 +148,6 @@ export function Header() {
                               </p>
                               <p className="text-xs font-semibold text-teal-brand">
                                 {formatBDT(product.price)}
-                                <span className="ml-2 font-normal text-muted">
-                                  MOQ: {product.moq}
-                                </span>
                               </p>
                             </div>
                           </Link>

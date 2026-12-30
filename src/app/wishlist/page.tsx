@@ -37,7 +37,7 @@ export default function WishlistPage() {
             My Wishlist
           </h1>
           <p className="text-xs text-muted">
-            {items.length} saved wholesale {items.length === 1 ? "item" : "items"}
+            {items.length} saved {items.length === 1 ? "item" : "items"}
           </p>
         </div>
       </div>
@@ -50,7 +50,7 @@ export default function WishlistPage() {
           <h2 className="text-lg font-bold text-navy">Your wishlist is empty</h2>
           <p className="mt-1 max-w-sm text-sm text-muted">
             Tap the heart icon on any product detail page to bookmark items for
-            future bulk sourcing.
+            later.
           </p>
           <Link
             href="/"
@@ -87,9 +87,6 @@ export default function WishlistPage() {
                   <p className="text-[15px] font-bold text-teal-brand">
                     {formatBDT(product.price)}
                   </p>
-                  <p className="text-[11px] font-semibold text-orange-brand">
-                    MOQ : {product.moq} · {product.weightKg} KG
-                  </p>
                 </div>
                 <div className="flex gap-2">
                   <button
@@ -99,7 +96,7 @@ export default function WishlistPage() {
                         productId: product.id,
                         color: product.colors[0]?.name ?? "Default",
                         colorHex: product.colors[0]?.hex ?? "#0E6B7E",
-                        quantity: product.moq,
+                        quantity: 1,
                         shippingMethod: "air",
                       })
                     }

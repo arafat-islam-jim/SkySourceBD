@@ -14,9 +14,8 @@ import {
 } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 import { useCatalog } from "@/context/CatalogContext";
-import { calculateItemPricing, formatBDT } from "@/lib/pricing";
+import { formatBDT } from "@/lib/pricing";
 import { BD_DISTRICTS } from "@/lib/policies";
-import { BRAND } from "@/lib/brand";
 import type { OrderRecord } from "@/lib/types";
 
 const PAYMENT_OPTIONS: Array<{
@@ -29,7 +28,7 @@ const PAYMENT_OPTIONS: Array<{
   {
     id: "bKash",
     label: "bKash",
-    desc: "Instant MFS advance payment",
+    desc: "Fast mobile payment in BD",
     accent: "text-[#E2136E] bg-[#FCE7F1]",
     icon: Smartphone,
   },
@@ -133,7 +132,7 @@ export default function CheckoutPage() {
             Checkout
           </h1>
           <p className="text-xs text-muted">
-            Complete your delivery address and select an advance payment method
+            Complete your delivery address and select a payment method
           </p>
         </div>
       </div>
@@ -243,7 +242,7 @@ export default function CheckoutPage() {
           {/* Payment Method Card */}
           <section className="rounded-2xl border border-line bg-white p-5 sm:p-6 shadow-card space-y-4">
             <h2 className="text-base sm:text-lg font-bold text-navy border-b border-line pb-3">
-              Advance Payment ({BRAND.advancePaymentPercent}%)
+              Payment Method
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -280,13 +279,14 @@ export default function CheckoutPage() {
               })}
             </div>
 
-            <div className="rounded-xl border border-orange-brand/25 bg-orange-light/70 p-3.5 text-xs text-navy flex items-start gap-2.5">
-              <ShieldCheck className="h-4 w-4 shrink-0 text-orange-brand mt-0.5" />
+            <div className="rounded-xl border border-teal-brand/25 bg-teal-light/60 p-3.5 text-xs text-navy flex items-start gap-2.5">
+              <ShieldCheck className="h-4 w-4 shrink-0 text-teal-brand mt-0.5" />
               <p>
-                Pay <strong>{formatBDT(totals.advancePayment)}</strong> ({BRAND.advancePaymentPercent}
-                %) now via <strong>{paymentMethod}</strong> to confirm sourcing.
-                The remaining <strong>{formatBDT(totals.dueOnDelivery)}</strong>{" "}
-                (30%) is payable on delivery in Bangladesh.
+                Total payable amount is{" "}
+                <strong>{formatBDT(totals.grandTotal)}</strong> via{" "}
+                <strong>{paymentMethod}</strong> (including{" "}
+                <strong>{formatBDT(totals.shippingCharge)}</strong> Bangladesh
+                delivery charge).
               </p>
             </div>
           </section>
@@ -303,12 +303,7 @@ export default function CheckoutPage() {
               {cart.map((item) => {
                 const product = getProductById(item.productId);
                 if (!product) return null;
-                const calc = calculateItemPricing(
-                  product.price,
-                  product.weightKg,
-                  item.quantity,
-                  item.shippingMethod
-                );
+                const lineTotal = product.price * item.quantity;
                 return (
                   <div key={item.id} className="flex gap-3 py-3 first:pt-0">
                     <img
@@ -321,11 +316,10 @@ export default function CheckoutPage() {
                         {product.title}
                       </p>
                       <p className="text-[11px] text-muted">
-                        {item.color} · Qty: {item.quantity} ·{" "}
-                        {item.shippingMethod === "air" ? "By Air" : "By Sea"}
+                        {item.color} · Qty: {item.quantity}
                       </p>
                       <p className="text-xs font-bold text-teal-brand mt-0.5">
-                        {formatBDT(calc.totalPrice)}
+                        {formatBDT(lineTotal)}
                       </p>
                     </div>
                   </div>
@@ -335,32 +329,22 @@ export default function CheckoutPage() {
 
             <div className="space-y-2.5 border-t border-line pt-4 text-sm">
               <div className="flex justify-between text-muted">
-                <span>Product Price</span>
+                <span>Subtotal</span>
                 <span className="font-semibold text-navy">
                   {formatBDT(totals.productTotal)}
                 </span>
               </div>
               <div className="flex justify-between text-muted">
-                <span>Shipping Charge ({totals.totalWeight} KG)</span>
+                <span>Delivery Charge</span>
                 <span className="font-semibold text-navy">
                   {formatBDT(totals.shippingCharge)}
                 </span>
               </div>
               <div className="my-2 border-t border-line" />
               <div className="flex justify-between text-base font-bold">
-                <span className="text-navy">Grand Total</span>
+                <span className="text-navy">Total</span>
                 <span className="text-orange-brand text-lg">
                   {formatBDT(totals.grandTotal)}
-                </span>
-              </div>
-              <div className="flex justify-between rounded-xl bg-orange-light px-3.5 py-2.5 text-sm font-bold text-orange-brand">
-                <span>Advance Payment ({BRAND.advancePaymentPercent}%)</span>
-                <span>{formatBDT(totals.advancePayment)}</span>
-              </div>
-              <div className="flex justify-between text-xs text-muted px-1">
-                <span>Payable on Delivery</span>
-                <span className="font-semibold text-navy">
-                  {formatBDT(totals.dueOnDelivery)}
                 </span>
               </div>
             </div>
@@ -372,7 +356,7 @@ export default function CheckoutPage() {
             >
               {submitting
                 ? "Confirming Order..."
-                : `Confirm Order · Pay ${formatBDT(totals.advancePayment)}`}
+                : `Confirm Order · ${formatBDT(totals.grandTotal)}`}
             </button>
           </section>
         </div>

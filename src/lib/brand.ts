@@ -23,5 +23,9 @@ export const BRAND = {
     airEta: "7–12 Business Days",
     seaEta: "35–50 Business Days",
   },
+  delivery: {
+    insideDhaka: 70,
+    outsideDhaka: 120,
+  },
   advancePaymentPercent: 70,
 } as const;

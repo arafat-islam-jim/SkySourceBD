@@ -63,7 +63,7 @@ export function ProductCard({ product }: ProductCardProps) {
           <button
             type="button"
             onClick={handleQuickAdd}
-            title={`Add MOQ (${product.moq}) to Cart`}
+            title="Add to Cart"
             aria-label={`Add ${product.title} to cart`}
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-teal-brand text-white shadow-sm transition hover:bg-teal-dark hover:scale-105 active:scale-95"
           >

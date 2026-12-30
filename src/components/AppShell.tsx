@@ -11,6 +11,15 @@ import { FloatingModals } from "./FloatingModals";
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isLoginPage = pathname === "/login";
+  const isAdminPage = pathname === "/admin" || pathname.startsWith("/admin/");
+
+  if (isAdminPage) {
+    return (
+      <div className="min-h-screen bg-slate-50 text-slate-900">
+        {children}
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-surface text-navy">

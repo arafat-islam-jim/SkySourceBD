@@ -19,6 +19,14 @@ import { HERO_BANNERS as STATIC_BANNERS, type HeroBanner } from "@/data/banners"
 const ADMIN_API_BASE =
   process.env.NEXT_PUBLIC_ADMIN_API_URL || "http://localhost:3001";
 
+const OVERRIDE_KEY = "skysource_admin_overrides_v1";
+
+interface LocalOverrides {
+  products?: Product[];
+  categories?: CategoryInfo[];
+  banners?: HeroBanner[];
+}
+
 interface StorefrontResponse {
   syncedAt: string;
   categories: CategoryInfo[];
@@ -36,6 +44,10 @@ interface CatalogContextValue {
   isLiveSynced: boolean;
   lastSyncedAt: string | null;
   refreshCatalog: () => Promise<void>;
+  saveLocalProducts: (next: Product[]) => void;
+  saveLocalCategories: (next: CategoryInfo[]) => void;
+  saveLocalBanners: (next: HeroBanner[]) => void;
+  resetLocalCatalog: () => void;
   getProductById: (id: string) => Product | undefined;
   getProductsByCategory: (slug: string) => Product[];
   getCategoryBySlug: (slug: string) => CategoryInfo | undefined;
@@ -100,6 +112,23 @@ function filterLiveProducts(list: Product[], query: string): Product[] {
   return scored.map((x) => x.p);
 }
 
+function readLocalOverrides(): LocalOverrides {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = localStorage.getItem(OVERRIDE_KEY);
+    return raw ? (JSON.parse(raw) as LocalOverrides) : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeLocalOverrides(next: LocalOverrides) {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(OVERRIDE_KEY, JSON.stringify(next));
+  } catch {}
+}
+
 export function CatalogProvider({ children }: { children: React.ReactNode }) {
   const [products, setProducts] = useState<Product[]>(STATIC_PRODUCTS);
   const [categories, setCategories] = useState<CategoryInfo[]>(STATIC_CATEGORIES);
@@ -108,33 +137,51 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
   const [isLiveSynced, setIsLiveSynced] = useState(false);
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
 
-  const refreshCatalog = useCallback(async () => {
-    try {
-      const res = await fetch(`${ADMIN_API_BASE}/api/storefront`, {
-        cache: "no-store",
-      });
-      if (!res.ok) return;
-      const data = (await res.json()) as StorefrontResponse;
-      if (Array.isArray(data.products) && data.products.length > 0) {
-        setProducts(data.products);
-      }
-      if (Array.isArray(data.categories) && data.categories.length > 0) {
-        setCategories(data.categories);
-      }
-      if (Array.isArray(data.banners) && data.banners.length > 0) {
-        setBanners(data.banners);
-      }
-      if (data.settings) setSettings(data.settings);
-      setIsLiveSynced(true);
-      setLastSyncedAt(data.syncedAt);
-    } catch {
-      // Static fallback stays active (e.g. GitHub Pages without local backend)
-    }
+  const applyLocalOverrides = useCallback(() => {
+    const ov = readLocalOverrides();
+    setProducts(ov.products && ov.products.length > 0 ? ov.products : STATIC_PRODUCTS);
+    setCategories(ov.categories && ov.categories.length > 0 ? ov.categories : STATIC_CATEGORIES);
+    setBanners(ov.banners && ov.banners.length > 0 ? ov.banners : STATIC_BANNERS);
   }, []);
+
+  const refreshCatalog = useCallback(async () => {
+    const isLocalHost =
+      typeof window !== "undefined" &&
+      (window.location.hostname === "localhost" ||
+        window.location.hostname === "127.0.0.1");
+
+    if (isLocalHost) {
+      try {
+        const res = await fetch(`${ADMIN_API_BASE}/api/storefront`, {
+          cache: "no-store",
+        });
+        if (res.ok) {
+          const data = (await res.json()) as StorefrontResponse;
+          if (Array.isArray(data.products) && data.products.length > 0) {
+            setProducts(data.products);
+          }
+          if (Array.isArray(data.categories) && data.categories.length > 0) {
+            setCategories(data.categories);
+          }
+          if (Array.isArray(data.banners) && data.banners.length > 0) {
+            setBanners(data.banners);
+          }
+          if (data.settings) setSettings(data.settings);
+          setIsLiveSynced(true);
+          setLastSyncedAt(data.syncedAt);
+          return;
+        }
+      } catch {
+        // Fallback to localStorage overrides / static data below
+      }
+    }
+
+    setIsLiveSynced(false);
+    applyLocalOverrides();
+  }, [applyLocalOverrides]);
 
   useEffect(() => {
     refreshCatalog();
-    // Auto re-sync whenever user switches back from Admin tab!
     const onFocus = () => refreshCatalog();
     const onVisibility = () => {
       if (document.visibilityState === "visible") refreshCatalog();
@@ -146,6 +193,35 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [refreshCatalog]);
+
+  const saveLocalProducts = useCallback((next: Product[]) => {
+    setProducts(next);
+    const ov = readLocalOverrides();
+    writeLocalOverrides({ ...ov, products: next });
+  }, []);
+
+  const saveLocalCategories = useCallback((next: CategoryInfo[]) => {
+    setCategories(next);
+    const ov = readLocalOverrides();
+    writeLocalOverrides({ ...ov, categories: next });
+  }, []);
+
+  const saveLocalBanners = useCallback((next: HeroBanner[]) => {
+    setBanners(next);
+    const ov = readLocalOverrides();
+    writeLocalOverrides({ ...ov, banners: next });
+  }, []);
+
+  const resetLocalCatalog = useCallback(() => {
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.removeItem(OVERRIDE_KEY);
+      } catch {}
+    }
+    setProducts(STATIC_PRODUCTS);
+    setCategories(STATIC_CATEGORIES);
+    setBanners(STATIC_BANNERS);
+  }, []);
 
   const getProductById = useCallback(
     (id: string) =>
@@ -166,7 +242,10 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
 
   const searchProducts = useCallback(
     (query: string) => {
-      if (!isLiveSynced) return staticSearchProducts(query);
+      if (!isLiveSynced) {
+        const ov = readLocalOverrides();
+        if (!ov.products) return staticSearchProducts(query);
+      }
       return filterLiveProducts(products, query);
     },
     [isLiveSynced, products]
@@ -181,6 +260,10 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
       isLiveSynced,
       lastSyncedAt,
       refreshCatalog,
+      saveLocalProducts,
+      saveLocalCategories,
+      saveLocalBanners,
+      resetLocalCatalog,
       getProductById,
       getProductsByCategory,
       getCategoryBySlug,
@@ -194,6 +277,10 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
       isLiveSynced,
       lastSyncedAt,
       refreshCatalog,
+      saveLocalProducts,
+      saveLocalCategories,
+      saveLocalBanners,
+      resetLocalCatalog,
       getProductById,
       getProductsByCategory,
       getCategoryBySlug,
